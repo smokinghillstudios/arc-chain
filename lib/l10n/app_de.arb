@@ -1,0 +1,23 @@
+{
+  "@@locale": "de",
+  "back": "Zurück",
+  "close": "Schließen",
+  "trophies": "Trophäen",
+  "settings": "Einstellungen",
+  "playAgain": "Nochmal",
+  "tryAgain": "Nochmal versuchen",
+  "backToLevels": "Zurück zur Levelauswahl",
+  "restartLevel": "Level neu starten",
+  "soundOn": "Ton einschalten",
+  "soundOff": "Ton ausschalten",
+  "musicOn": "Musik einschalten",
+  "musicOff": "Musik ausschalten",
+  "language": "Sprache",
+  "languageAuto": "Automatisch (Gerätesprache)",
+  "resetProgress": "Fortschritt löschen",
+  "resetTitle": "Gesamten Fortschritt löschen?",
+  "resetMessage": "Deine Level, Sterne, Trophäen und Einstellungen werden gelöscht. Das kann nicht rückgängig gemacht werden.",
+  "resetConfirm": "Löschen",
+  "resetDone": "Fortschritt gelöscht",
+  "cancel": "Abbrechen"
+}

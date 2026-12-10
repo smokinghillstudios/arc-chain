@@ -1,0 +1,23 @@
+{
+  "@@locale": "fr",
+  "back": "Retour",
+  "close": "Fermer",
+  "trophies": "Trophées",
+  "settings": "Paramètres",
+  "playAgain": "Rejouer",
+  "tryAgain": "Réessayer",
+  "backToLevels": "Retour à la sélection des niveaux",
+  "restartLevel": "Recommencer le niveau",
+  "soundOn": "Activer le son",
+  "soundOff": "Couper le son",
+  "musicOn": "Activer la musique",
+  "musicOff": "Couper la musique",
+  "language": "Langue",
+  "languageAuto": "Automatique (langue de l'appareil)",
+  "resetProgress": "Effacer la progression",
+  "resetTitle": "Effacer toute la progression ?",
+  "resetMessage": "Vos niveaux, étoiles, trophées et paramètres seront effacés. Cette action est irréversible.",
+  "resetConfirm": "Effacer",
+  "resetDone": "Progression effacée",
+  "cancel": "Annuler"
+}

@@ -21,6 +21,9 @@ class Music with WidgetsBindingObserver {
 
   AudioPlayer? _player;
   MusicTrack? _current;
+
+  /// Trilha cuja fonte está carregada no player (tocando ou não).
+  MusicTrack? _loadedTrack;
   bool _observing = false;
 
   bool _enabled = true;
@@ -35,16 +38,27 @@ class Music with WidgetsBindingObserver {
   }
 
   /// Toca a trilha em loop (troca com stop; ignora se já é a corrente).
+  /// Com [enabled] desligado, só deixa a trilha carregada (sem tocar) — sem
+  /// isso, abrir o app com a música desligada não criava player nenhum, e
+  /// ligar depois (`_resumeCurrent`) não tinha o que retomar: o botão
+  /// parecia não fazer nada.
   Future<void> play(MusicTrack track) async {
     if (_isTestEnv) return;
     final alreadyPlaying =
         _current == track && _player?.state == PlayerState.playing;
+    final alreadyLoaded = _current == track && _loadedTrack == track;
     _current = track;
-    if (!_enabled || alreadyPlaying) return;
+    if (alreadyPlaying || (!_enabled && alreadyLoaded)) return;
     try {
       final player = await _ensurePlayer();
       await player.stop();
-      await player.play(AssetSource('music/${track.name}.mp3'));
+      final source = AssetSource('music/${track.name}.mp3');
+      if (_enabled) {
+        await player.play(source);
+      } else {
+        await player.setSource(source);
+      }
+      _loadedTrack = track;
     } catch (_) {
       // Plugin indisponível: jogo segue sem música.
     }

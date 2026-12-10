@@ -1,0 +1,71 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Dutch Flemish (`nl`).
+class AppLocalizationsNl extends AppLocalizations {
+  AppLocalizationsNl([String locale = 'nl']) : super(locale);
+
+  @override
+  String get back => 'Terug';
+
+  @override
+  String get close => 'Sluiten';
+
+  @override
+  String get trophies => 'Trofeeën';
+
+  @override
+  String get settings => 'Instellingen';
+
+  @override
+  String get playAgain => 'Opnieuw spelen';
+
+  @override
+  String get tryAgain => 'Opnieuw proberen';
+
+  @override
+  String get backToLevels => 'Terug naar levelselectie';
+
+  @override
+  String get restartLevel => 'Level opnieuw starten';
+
+  @override
+  String get soundOn => 'Geluid aan';
+
+  @override
+  String get soundOff => 'Geluid uit';
+
+  @override
+  String get musicOn => 'Muziek aan';
+
+  @override
+  String get musicOff => 'Muziek uit';
+
+  @override
+  String get language => 'Taal';
+
+  @override
+  String get languageAuto => 'Automatisch (taal van het apparaat)';
+
+  @override
+  String get resetProgress => 'Voortgang wissen';
+
+  @override
+  String get resetTitle => 'Alle voortgang wissen?';
+
+  @override
+  String get resetMessage =>
+      'Je levels, sterren, trofeeën en instellingen worden gewist. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get resetConfirm => 'Wissen';
+
+  @override
+  String get resetDone => 'Voortgang gewist';
+
+  @override
+  String get cancel => 'Annuleren';
+}

@@ -1,0 +1,23 @@
+{
+  "@@locale": "it",
+  "back": "Indietro",
+  "close": "Chiudi",
+  "trophies": "Trofei",
+  "settings": "Impostazioni",
+  "playAgain": "Gioca ancora",
+  "tryAgain": "Riprova",
+  "backToLevels": "Torna alla selezione dei livelli",
+  "restartLevel": "Ricomincia il livello",
+  "soundOn": "Attiva suono",
+  "soundOff": "Disattiva suono",
+  "musicOn": "Attiva musica",
+  "musicOff": "Disattiva musica",
+  "language": "Lingua",
+  "languageAuto": "Automatica (lingua del dispositivo)",
+  "resetProgress": "Cancella progressi",
+  "resetTitle": "Cancellare tutti i progressi?",
+  "resetMessage": "Livelli, stelle, trofei e impostazioni verranno cancellati. Non si può annullare.",
+  "resetConfirm": "Cancella",
+  "resetDone": "Progressi cancellati",
+  "cancel": "Annulla"
+}

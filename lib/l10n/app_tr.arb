@@ -1,0 +1,23 @@
+{
+  "@@locale": "tr",
+  "back": "Geri",
+  "close": "Kapat",
+  "trophies": "Kupalar",
+  "settings": "Ayarlar",
+  "playAgain": "Tekrar oyna",
+  "tryAgain": "Tekrar dene",
+  "backToLevels": "Bölüm seçimine dön",
+  "restartLevel": "Bölümü yeniden başlat",
+  "soundOn": "Sesi aç",
+  "soundOff": "Sesi kapat",
+  "musicOn": "Müziği aç",
+  "musicOff": "Müziği kapat",
+  "language": "Dil",
+  "languageAuto": "Otomatik (cihaz dili)",
+  "resetProgress": "İlerlemeyi sil",
+  "resetTitle": "Tüm ilerleme silinsin mi?",
+  "resetMessage": "Bölümlerin, yıldızların, kupaların ve ayarların silinecek. Bu işlem geri alınamaz.",
+  "resetConfirm": "Sil",
+  "resetDone": "İlerleme silindi",
+  "cancel": "İptal"
+}

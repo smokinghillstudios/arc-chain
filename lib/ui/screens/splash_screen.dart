@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../audio/music.dart';
+import '../../audio/sfx.dart';
 import '../../controller/progress.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/locale_settings.dart';
 import '../theme.dart';
 import 'daily_visit_screen.dart';
 import 'level_map_screen.dart';
@@ -37,6 +40,33 @@ class _SplashScreenState extends State<SplashScreen> {
         child: SizedBox.expand(
           child: Column(
             children: [
+              // Apagar progresso (esquerda) e idioma (direita).
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      onPressed: () => _confirmReset(context),
+                      tooltip: context.l10n.resetProgress,
+                      icon: Icon(
+                        Icons.delete_sweep_rounded,
+                        size: 26,
+                        color: ink.withValues(alpha: 0.55),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => _chooseLanguage(context),
+                      tooltip: context.l10n.language,
+                      icon: Icon(
+                        Icons.language_rounded,
+                        size: 26,
+                        color: ink.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const Spacer(flex: 5),
               // Logo: o próprio ícone do app, igual ao da tela inicial do
               // aparelho — mesma imagem usada por flutter_launcher_icons.
@@ -115,4 +145,99 @@ class _SplashScreenState extends State<SplashScreen> {
       ),
     );
   }
+}
+
+/// Lista de idiomas: automático + as línguas traduzidas, cada uma no próprio
+/// idioma. A escolha vale na hora e fica gravada (`LocaleSettings`).
+Future<void> _chooseLanguage(BuildContext context) {
+  final current = LocaleSettings.locale.value?.languageCode;
+  Widget option(String label, String? code) => ListTile(
+        title: Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.w700, color: ink),
+        ),
+        trailing:
+            current == code ? const Icon(Icons.check_rounded, color: ink) : null,
+        onTap: () {
+          LocaleSettings.set(code == null ? null : Locale(code));
+          Navigator.of(context).pop();
+        },
+      );
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: paper,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
+    builder: (ctx) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              ctx.l10n.language,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                color: ink,
+              ),
+            ),
+            const SizedBox(height: 6),
+            option(ctx.l10n.languageAuto, null),
+            for (final e in LocaleSettings.nativeNames.entries)
+              option(e.value, e.key),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Apaga todo o progresso e preferências (instalação nova) depois de
+/// confirmar, e devolve os singletons em memória aos padrões.
+Future<void> _confirmReset(BuildContext context) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    // Cores da splash (o tema do app é escuro, o diálogo padrão destoaria).
+    builder: (ctx) => AlertDialog(
+      backgroundColor: paper,
+      title: Text(
+        ctx.l10n.resetTitle,
+        style: const TextStyle(
+            fontSize: 20, fontWeight: FontWeight.w800, color: ink),
+      ),
+      content: Text(
+        ctx.l10n.resetMessage,
+        style: TextStyle(
+            fontSize: 15, height: 1.4, color: ink.withValues(alpha: 0.75)),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          style: TextButton.styleFrom(
+              foregroundColor: ink.withValues(alpha: 0.6)),
+          child: Text(ctx.l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          style: TextButton.styleFrom(foregroundColor: defeatRed),
+          child: Text(
+            ctx.l10n.resetConfirm,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  await Progress.instance.resetAll();
+  Sfx.instance.enabled = true;
+  Music.instance.enabled = true;
+  LocaleSettings.locale.value = null;
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(context.l10n.resetDone)),
+  );
 }

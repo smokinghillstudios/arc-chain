@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/engine.dart';
+import '../../l10n/l10n.dart';
 
 /// HUD superior estilo ARCO: toques | fase | engrenagem, em cards creme
 /// arredondados. Proporções do original: 68 | flex | 62 numa largura de 352.
@@ -72,7 +73,7 @@ class HudTop extends StatelessWidget {
                 onPressed: onSettings,
                 icon: const Icon(Icons.settings_outlined,
                     color: Color(0xFF7C8C95), size: 28),
-                tooltip: 'Configurações',
+                tooltip: context.l10n.settings,
               ),
             ),
           ),

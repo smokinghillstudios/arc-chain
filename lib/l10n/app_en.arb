@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "back": "Back",
+  "close": "Close",
+  "trophies": "Trophies",
+  "settings": "Settings",
+  "playAgain": "Play again",
+  "tryAgain": "Try again",
+  "backToLevels": "Back to level select",
+  "restartLevel": "Restart level",
+  "soundOn": "Turn sound on",
+  "soundOff": "Turn sound off",
+  "musicOn": "Turn music on",
+  "musicOff": "Turn music off",
+  "language": "Language",
+  "languageAuto": "Automatic (device language)",
+  "resetProgress": "Erase progress",
+  "resetTitle": "Erase all progress?",
+  "resetMessage": "Your levels, stars, trophies and settings will be erased. This can't be undone.",
+  "resetConfirm": "Erase",
+  "resetDone": "Progress erased",
+  "cancel": "Cancel"
+}

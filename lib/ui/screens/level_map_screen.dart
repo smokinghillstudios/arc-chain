@@ -13,11 +13,13 @@ import '../overlays/game_dialogs.dart' show kSimulatedAdSeconds;
 import '../overlays/phase_detail_dialog.dart';
 import '../overlays/trophy_dialog.dart';
 import '../theme.dart';
+import '../board/map_background.dart';
 import '../widgets/arc_ring.dart';
 import '../widgets/hex_badge.dart';
 import '../widgets/map_balloon_button.dart';
 import 'game_screen.dart';
 import 'trophy_room_screen.dart';
+import '../../l10n/l10n.dart';
 
 /// Desbloqueia todas as fases para testar. Ativo apenas em builds debug
 /// (release mantém a progressão normal) — mesma decisão do ARCO.
@@ -164,6 +166,8 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     );
     if (!mounted) return;
     setState(() {
+      // Música pode ter sido alterada na engrenagem da partida.
+      _musicOn = Music.instance.enabled;
       // Atualiza estrelas/progressão ao voltar, e o pontinho de troféu
       // caso a vitória tenha desbloqueado algum (GameScreen já persistiu,
       // só falta esse balão saber).
@@ -197,14 +201,30 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     }
   }
 
-  /// Parada de vídeo: vídeo obrigatório libera as fases seguintes.
+  /// Evita abrir o vídeo 2× com toques seguidos enquanto o anúncio sobe.
+  bool _checkpointBusy = false;
+
+  /// Parada de vídeo: vídeo obrigatório libera as fases seguintes. Toca no
+  /// ícone e entra direto no anúncio — um diálogo com spinner por baixo dele
+  /// só piscava na tela antes de o anúncio subir. Sem anúncio disponível,
+  /// cai na contagem simulada.
   Future<void> _openCheckpoint(int k) async {
+    if (_checkpointBusy) return;
     if (_checkpoints.contains(k)) return; // já liberada
     final reachable = debugUnlockAllLevels ||
         _completedStreak >= k * kCheckpointEvery;
     if (!reachable) return;
 
-    final watched = await showCheckpointDialog(context);
+    _checkpointBusy = true;
+    bool? watched;
+    try {
+      watched = await AdsService.instance.showRewarded();
+      if (watched == null && mounted) {
+        watched = await showSimulatedCheckpointDialog(context);
+      }
+    } finally {
+      _checkpointBusy = false;
+    }
     if (watched == true && mounted) {
       setState(() => _checkpoints.add(k));
       await Progress.instance.saveCheckpoints();
@@ -352,7 +372,6 @@ class _MapGeometry {
   final Size size;
   final int horizonLevels;
   final List<Offset> nodes;
-  final List<Offset> slots;
   final List<Offset> checkpoints;
 
   /// Slots da corda: todos os slots + o trecho extra sem nó da nuvem.
@@ -368,7 +387,6 @@ class _MapGeometry {
 
   _MapGeometry(this.size, this.horizonLevels)
       : nodes = levelNodePositions(size, horizonLevels),
-        slots = _allSlotPositions(size, horizonLevels),
         checkpoints = checkpointPositions(size, horizonLevels),
         ropeSlots = [
           ..._allSlotPositions(size, horizonLevels),
@@ -476,7 +494,7 @@ class LevelMapPainter extends CustomPainter {
 
     final geo = _MapGeometry.of(size, horizonLevels);
     final nodes = geo.nodes;
-    _paintHexBackground(canvas, size, geo, visibleTop, visibleBottom);
+    paintMapBackground(canvas, size, visibleTop, visibleBottom);
 
     final current = (completedStreak + 1).clamp(1, horizonLevels);
 
@@ -771,90 +789,6 @@ class LevelMapPainter extends CustomPainter {
     }
   }
 
-  /// Fundo de ladrilhos hexagonais suaves com clareiras e árvores flat
-  /// (longe da trilha para não competir com os nós). Só desenha as linhas
-  /// de hexágonos dentro da janela visível — o mapa inteiro tem milhares
-  /// de pixels de altura, então desenhar tudo sempre é o maior custo da
-  /// tela de seleção de fases.
-  void _paintHexBackground(Canvas canvas, Size size, _MapGeometry geo,
-      double visibleTop, double visibleBottom) {
-    const s = 34.0;
-    const rowHeight = s * 1.5;
-    final w = s * math.sqrt(3);
-    final plain = Paint()..color = const Color(0xFFF3EEE1);
-    final grass = Paint()..color = const Color(0xFFEAEDD8);
-    var row = (visibleTop / rowHeight).floor().clamp(0, 1 << 30);
-    final maxCy = math.min(size.height + s, visibleBottom);
-    for (var cy = row * rowHeight; cy < maxCy; cy += rowHeight, row++) {
-      final xOff = row.isOdd ? w / 2 : 0.0;
-      var col = 0;
-      for (var cx = -w; cx < size.width + w; cx += w, col++) {
-        final center = Offset(cx + xOff, cy);
-        // Variedade determinística (sem RNG: pintura estável entre frames).
-        final h = (row * 37 + col * 19) % 100;
-        final isGrass = h >= 52;
-        canvas.drawPath(_hexPath(center, s - 2.5), isGrass ? grass : plain);
-        if (h >= 84 && !_nearAnySlot(geo, center)) {
-          _paintTrees(canvas, center, h);
-        }
-      }
-    }
-  }
-
-  /// Algum slot (nó/parada) a menos de 72px de [p]? Só os slots a menos de
-  /// 72px na vertical podem estar — no máximo uns 3, em vez de varrer a
-  /// trilha inteira para cada árvore.
-  bool _nearAnySlot(_MapGeometry geo, Offset p) {
-    final from = math.max(0, geo.slotAt(p.dy + 72).floor());
-    final to = math.min(geo.slots.length - 1, geo.slotAt(p.dy - 72).ceil());
-    for (var s = from; s <= to; s++) {
-      if ((geo.slots[s] - p).distanceSquared < 72 * 72) return true;
-    }
-    return false;
-  }
-
-  /// Árvores flat: copa redonda + tronco, 1 ou 2 por hexágono.
-  void _paintTrees(Canvas canvas, Offset c, int h) {
-    final canopy =
-        h.isEven ? const Color(0xFFABC698) : const Color(0xFF9BBA87);
-    final trunk = Paint()..color = const Color(0xFFC4A183);
-
-    void treeAt(Offset t, double k) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-              center: t + Offset(0, 9 * k), width: 4.5 * k, height: 10 * k),
-          const Radius.circular(2),
-        ),
-        trunk,
-      );
-      canvas.drawCircle(
-          t + Offset(0, -2 * k), 9.5 * k, Paint()..color = canopy);
-      canvas.drawCircle(
-        t + Offset(-2.5 * k, -4.5 * k),
-        3.2 * k,
-        Paint()..color = Colors.white.withValues(alpha: 0.22),
-      );
-    }
-
-    if (h % 3 == 0) {
-      treeAt(c + const Offset(-8, 3), 0.75);
-      treeAt(c + const Offset(7, -4), 1.0);
-    } else {
-      treeAt(c, 1.0);
-    }
-  }
-
-  Path _hexPath(Offset c, double s) {
-    final path = Path();
-    for (var i = 0; i < 6; i++) {
-      final a = -math.pi / 2 + i * math.pi / 3;
-      final v = c + Offset(math.cos(a), math.sin(a)) * s;
-      i == 0 ? path.moveTo(v.dx, v.dy) : path.lineTo(v.dx, v.dy);
-    }
-    return path..close();
-  }
-
   /// Três slots de estrela em leque acima do nó; [earned] preenchidas.
   void _paintStars(Canvas canvas, Offset node, int earned, double nodeRadius) {
     const slots = [
@@ -904,12 +838,9 @@ class LevelMapPainter extends CustomPainter {
       !mapEquals(old.stars, stars);
 }
 
-/// Parada de vídeo obrigatória — sem tela de aviso: abre já disparando o
-/// vídeo (real, via [AdsService]; ou, se indisponível, uma contagem
-/// simulada), igual ao ARCO. Retorna true se o vídeo foi assistido até o
-/// fim. Mantém a semântica de recompensa do Arc Chain (libera as fases
-/// seguintes) — nenhum power-up é concedido.
-Future<bool?> showCheckpointDialog(BuildContext context) {
+/// Contagem simulada da parada de vídeo — só usada quando não há anúncio
+/// real disponível (ver `_openCheckpoint`). Retorna true ao fim da contagem.
+Future<bool?> showSimulatedCheckpointDialog(BuildContext context) {
   return showDialog<bool>(
     context: context,
     barrierDismissible: false,
@@ -925,31 +856,12 @@ class _CheckpointDialog extends StatefulWidget {
 }
 
 class _CheckpointDialogState extends State<_CheckpointDialog> {
-  bool watching = false;
   int remaining = kSimulatedAdSeconds;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _start() async {
-    // Rewarded real; null = indisponível → simulação de contagem.
-    final result = await AdsService.instance.showRewarded();
-    if (!mounted) return;
-    if (result != null) {
-      Navigator.of(context).pop(result);
-      return;
-    }
-    setState(() => watching = true);
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return;
       setState(() => remaining--);
@@ -961,39 +873,36 @@ class _CheckpointDialogState extends State<_CheckpointDialog> {
   }
 
   @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: const Color(0xFFFAFAF8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.all(28),
-        child: watching
-            ? Container(
-                width: 120,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1A1228),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Center(
-                  child: Text(
-                    '$remaining',
-                    style: const TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFB5EAD7),
-                    ),
-                  ),
-                ),
-              )
-            : const SizedBox(
-                width: 40,
-                height: 40,
-                child: CircularProgressIndicator(
-                  strokeWidth: 3,
-                  color: inkMuted,
-                ),
+        child: Container(
+          width: 120,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A1228),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Center(
+            child: Text(
+              '$remaining',
+              style: const TextStyle(
+                fontSize: 34,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFFB5EAD7),
               ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1023,20 +932,20 @@ class _FloatingBalloons extends StatelessWidget {
       children: [
         MapBalloonButton(
           icon: Icons.arrow_back_rounded,
-          tooltip: 'Voltar',
+          tooltip: context.l10n.back,
           onTap: onBack,
         ),
         const SizedBox(height: 14),
         MapBalloonButton(
           icon: musicOn ? Icons.music_note : Icons.music_off,
-          tooltip: musicOn ? 'Desligar música' : 'Ligar música',
+          tooltip: musicOn ? context.l10n.musicOff : context.l10n.musicOn,
           onTap: onMusic,
           active: musicOn,
         ),
         const SizedBox(height: 14),
         MapBalloonButton(
           icon: Icons.emoji_events_rounded,
-          tooltip: 'Troféus',
+          tooltip: context.l10n.trophies,
           onTap: onTrophies,
           showDot: hasUnseenTrophies,
         ),

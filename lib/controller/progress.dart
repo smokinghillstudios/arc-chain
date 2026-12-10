@@ -101,17 +101,32 @@ class Progress {
       flawlessFirstClears = prefs.getInt(_flawlessKey) ?? 0;
       comebackWins = prefs.getInt(_comebackKey) ?? 0;
     } catch (_) {
-      best.clear();
-      checkpoints.clear();
-      lastVisitDate = null;
-      consecutiveDays = 0;
-      totalDaysPlayed = 0;
-      unlockedTrophies.clear();
-      seenTrophyIds.clear();
-      everLost.clear();
-      flawlessFirstClears = 0;
-      comebackWins = 0;
+      _clearInMemory();
     }
+  }
+
+  void _clearInMemory() {
+    best.clear();
+    checkpoints.clear();
+    lastVisitDate = null;
+    consecutiveDays = 0;
+    totalDaysPlayed = 0;
+    unlockedTrophies.clear();
+    seenTrophyIds.clear();
+    everLost.clear();
+    flawlessFirstClears = 0;
+    comebackWins = 0;
+  }
+
+  /// Apaga todo o progresso e as preferências salvas (som, música, idioma)
+  /// — volta ao estado de instalação nova. Quem chama devolve os outros
+  /// singletons (som, música, idioma) aos padrões.
+  Future<void> resetAll() async {
+    _clearInMemory();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+    } catch (_) {}
   }
 
   Future<void> saveCheckpoints() async {

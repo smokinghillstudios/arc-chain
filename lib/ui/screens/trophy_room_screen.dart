@@ -6,6 +6,7 @@ import '../../core/trophies.dart';
 import '../theme.dart';
 import '../widgets/map_balloon_button.dart';
 import '../widgets/trophy_icons.dart';
+import '../../l10n/l10n.dart';
 
 /// Sala de troféus: grade única e contínua com todos os [kTrophies], na
 /// mesma ordem de [TrophyCategory] mas sem separação visual entre
@@ -102,7 +103,7 @@ class _TrophyRoomScreenState extends State<TrophyRoomScreen> {
               top: 14,
               child: MapBalloonButton(
                 icon: Icons.arrow_back_rounded,
-                tooltip: 'Voltar',
+                tooltip: context.l10n.back,
                 onTap: () => Navigator.of(context).pop(),
               ),
             ),

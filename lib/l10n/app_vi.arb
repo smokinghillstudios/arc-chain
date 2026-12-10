@@ -1,0 +1,23 @@
+{
+  "@@locale": "vi",
+  "back": "Quay lại",
+  "close": "Đóng",
+  "trophies": "Cúp",
+  "settings": "Cài đặt",
+  "playAgain": "Chơi lại",
+  "tryAgain": "Thử lại",
+  "backToLevels": "Quay lại chọn màn",
+  "restartLevel": "Chơi lại màn này",
+  "soundOn": "Bật âm thanh",
+  "soundOff": "Tắt âm thanh",
+  "musicOn": "Bật nhạc",
+  "musicOff": "Tắt nhạc",
+  "language": "Ngôn ngữ",
+  "languageAuto": "Tự động (ngôn ngữ của máy)",
+  "resetProgress": "Xóa tiến trình",
+  "resetTitle": "Xóa toàn bộ tiến trình?",
+  "resetMessage": "Các màn chơi, sao, cúp và cài đặt của bạn sẽ bị xóa. Không thể hoàn tác.",
+  "resetConfirm": "Xóa",
+  "resetDone": "Đã xóa tiến trình",
+  "cancel": "Hủy"
+}

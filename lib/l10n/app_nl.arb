@@ -1,0 +1,23 @@
+{
+  "@@locale": "nl",
+  "back": "Terug",
+  "close": "Sluiten",
+  "trophies": "Trofeeën",
+  "settings": "Instellingen",
+  "playAgain": "Opnieuw spelen",
+  "tryAgain": "Opnieuw proberen",
+  "backToLevels": "Terug naar levelselectie",
+  "restartLevel": "Level opnieuw starten",
+  "soundOn": "Geluid aan",
+  "soundOff": "Geluid uit",
+  "musicOn": "Muziek aan",
+  "musicOff": "Muziek uit",
+  "language": "Taal",
+  "languageAuto": "Automatisch (taal van het apparaat)",
+  "resetProgress": "Voortgang wissen",
+  "resetTitle": "Alle voortgang wissen?",
+  "resetMessage": "Je levels, sterren, trofeeën en instellingen worden gewist. Dit kan niet ongedaan worden gemaakt.",
+  "resetConfirm": "Wissen",
+  "resetDone": "Voortgang gewist",
+  "cancel": "Annuleren"
+}

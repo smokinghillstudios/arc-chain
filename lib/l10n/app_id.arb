@@ -1,0 +1,23 @@
+{
+  "@@locale": "id",
+  "back": "Kembali",
+  "close": "Tutup",
+  "trophies": "Trofi",
+  "settings": "Pengaturan",
+  "playAgain": "Main lagi",
+  "tryAgain": "Coba lagi",
+  "backToLevels": "Kembali ke pilihan level",
+  "restartLevel": "Ulangi level",
+  "soundOn": "Nyalakan suara",
+  "soundOff": "Matikan suara",
+  "musicOn": "Nyalakan musik",
+  "musicOff": "Matikan musik",
+  "language": "Bahasa",
+  "languageAuto": "Otomatis (bahasa perangkat)",
+  "resetProgress": "Hapus progres",
+  "resetTitle": "Hapus semua progres?",
+  "resetMessage": "Level, bintang, trofi, dan pengaturanmu akan dihapus. Ini tidak bisa dibatalkan.",
+  "resetConfirm": "Hapus",
+  "resetDone": "Progres dihapus",
+  "cancel": "Batal"
+}

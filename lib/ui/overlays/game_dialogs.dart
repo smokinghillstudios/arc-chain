@@ -8,6 +8,7 @@ import '../../core/engine.dart' show chainColors;
 import '../theme.dart';
 import '../widgets/audio_toggle_button.dart';
 import '../widgets/hex_badge.dart';
+import '../../l10n/l10n.dart';
 
 /// Segundos do anúncio simulado (fallback quando o vídeo não carrega).
 const kSimulatedAdSeconds = 5;
@@ -88,7 +89,7 @@ class _VictoryDialog extends StatelessWidget {
                           _SettingsIconButton(
                             size: kDialogButtonSize,
                             icon: Icons.refresh,
-                            tooltip: 'Jogar novamente',
+                            tooltip: context.l10n.playAgain,
                             onTap: () => Navigator.of(context)
                                 .pop(VictoryAction.retry),
                           ),
@@ -96,7 +97,7 @@ class _VictoryDialog extends StatelessWidget {
                           _SettingsIconButton(
                             size: kDialogButtonSize,
                             icon: Icons.grid_view,
-                            tooltip: 'Voltar para seleção de fases',
+                            tooltip: context.l10n.backToLevels,
                             onTap: () => Navigator.of(context)
                                 .pop(VictoryAction.menu),
                           ),
@@ -509,14 +510,14 @@ class _DefeatDialogState extends State<_DefeatDialog> {
                   _SettingsIconButton(
                     size: _actionBtnSize,
                     icon: Icons.refresh,
-                    tooltip: 'Tentar de novo',
+                    tooltip: context.l10n.tryAgain,
                     onTap: () => Navigator.of(context).pop(DefeatAction.retry),
                   ),
                   const SizedBox(width: _actionBtnGap),
                   _SettingsIconButton(
                     size: _actionBtnSize,
                     icon: Icons.grid_view,
-                    tooltip: 'Voltar para seleção de fases',
+                    tooltip: context.l10n.backToLevels,
                     onTap: () => Navigator.of(context).pop(DefeatAction.menu),
                   ),
                 ],
@@ -629,7 +630,9 @@ Future<SettingsAction?> showSettingsDialog(
                             enabled: sound,
                             iconOn: Icons.volume_up,
                             iconOff: Icons.volume_off,
-                            tooltip: sound ? 'Desligar som' : 'Ligar som',
+                            tooltip: sound
+                                ? context.l10n.soundOff
+                                : context.l10n.soundOn,
                             onTap: () {
                               setState(() => sound = !sound);
                               onToggleSound(sound);
@@ -641,7 +644,9 @@ Future<SettingsAction?> showSettingsDialog(
                             enabled: music,
                             iconOn: Icons.music_note,
                             iconOff: Icons.music_off,
-                            tooltip: music ? 'Desligar música' : 'Ligar música',
+                            tooltip: music
+                                ? context.l10n.musicOff
+                                : context.l10n.musicOn,
                             onTap: () {
                               setState(() => music = !music);
                               onToggleMusic(music);
@@ -658,7 +663,7 @@ Future<SettingsAction?> showSettingsDialog(
                           _SettingsIconButton(
                             size: kDialogButtonSize,
                             icon: Icons.refresh,
-                            tooltip: 'Reiniciar a fase',
+                            tooltip: context.l10n.restartLevel,
                             onTap: () => Navigator.of(context)
                                 .pop(SettingsAction.resetLevel),
                           ),
@@ -666,7 +671,7 @@ Future<SettingsAction?> showSettingsDialog(
                           _SettingsIconButton(
                             size: kDialogButtonSize,
                             icon: Icons.grid_view,
-                            tooltip: 'Voltar para seleção de fases',
+                            tooltip: context.l10n.backToLevels,
                             onTap: () => Navigator.of(context)
                                 .pop(SettingsAction.backToMap),
                           ),
@@ -679,7 +684,7 @@ Future<SettingsAction?> showSettingsDialog(
                 _SettingsIconButton(
                   size: kDialogButtonSize,
                   icon: Icons.close,
-                  tooltip: 'Fechar',
+                  tooltip: context.l10n.close,
                   onTap: () => Navigator.of(context).pop(),
                 ),
               ],

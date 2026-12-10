@@ -38,20 +38,38 @@ class AdsService {
     }
   }
 
+  /// Um carregamento por vez: toques repetidos sem anúncio pronto disparavam
+  /// vários `load` em paralelo, e o 2º anúncio carregado sobrescrevia o 1º
+  /// sem `dispose` (objeto nativo vazado).
+  bool _loading = false;
+
   void _preload() {
-    RewardedAd.load(
-      adUnitId: kAdMobRewardedUnitId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _loaded = ad,
-        onAdFailedToLoad: (_) => _loaded = null,
-      ),
-    );
+    if (_loading || _loaded != null) return;
+    _loading = true;
+    try {
+      RewardedAd.load(
+        adUnitId: kAdMobRewardedUnitId,
+        request: const AdRequest(),
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (ad) {
+            _loading = false;
+            _loaded = ad;
+          },
+          onAdFailedToLoad: (_) {
+            _loading = false;
+            _loaded = null;
+          },
+        ),
+      );
+    } catch (_) {
+      _loading = false; // não trava os próximos pedidos
+    }
   }
 
   /// Mostra o rewarded real. Retorna true/false (recompensa ganha ou não)
-  /// ou **null** quando não há anúncio disponível — o chamador deve usar a
-  /// simulação de contagem como fallback.
+  /// ou **null** quando não há anúncio disponível — inclusive quando o
+  /// anúncio carregado falha ao EXIBIR (expirado, sem rede na hora) — e o
+  /// chamador deve usar a simulação de contagem como fallback.
   Future<bool?> showRewarded() async {
     if (!adsAvailable) return null;
     final ad = _loaded;
@@ -61,6 +79,7 @@ class AdsService {
     }
     _loaded = null;
     var earned = false;
+    var failedToShow = false;
     final done = Completer<void>();
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
@@ -68,6 +87,8 @@ class AdsService {
         if (!done.isCompleted) done.complete();
       },
       onAdFailedToShowFullScreenContent: (ad, _) {
+        // Não é "assistiu e não ganhou" (false): é indisponível (null).
+        failedToShow = true;
         ad.dispose();
         if (!done.isCompleted) done.complete();
       },
@@ -76,9 +97,11 @@ class AdsService {
       await ad.show(onUserEarnedReward: (_, _) => earned = true);
       await done.future;
     } catch (_) {
+      _preload();
       return null;
     }
     _preload();
+    if (failedToShow) return null;
     return earned;
   }
 }

@@ -1,0 +1,23 @@
+{
+  "@@locale": "pl",
+  "back": "Wstecz",
+  "close": "Zamknij",
+  "trophies": "Trofea",
+  "settings": "Ustawienia",
+  "playAgain": "Zagraj ponownie",
+  "tryAgain": "Spróbuj ponownie",
+  "backToLevels": "Powrót do wyboru poziomów",
+  "restartLevel": "Zacznij poziom od nowa",
+  "soundOn": "Włącz dźwięk",
+  "soundOff": "Wyłącz dźwięk",
+  "musicOn": "Włącz muzykę",
+  "musicOff": "Wyłącz muzykę",
+  "language": "Język",
+  "languageAuto": "Automatycznie (język urządzenia)",
+  "resetProgress": "Usuń postęp",
+  "resetTitle": "Usunąć cały postęp?",
+  "resetMessage": "Twoje poziomy, gwiazdki, trofea i ustawienia zostaną usunięte. Tego nie da się cofnąć.",
+  "resetConfirm": "Usuń",
+  "resetDone": "Postęp usunięty",
+  "cancel": "Anuluj"
+}

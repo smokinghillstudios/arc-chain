@@ -1,0 +1,83 @@
+{
+  "@@locale": "pt",
+  "back": "Voltar",
+  "@back": {
+    "description": "Tooltip: voltar à tela anterior (mapa, sala de troféus)."
+  },
+  "close": "Fechar",
+  "@close": {
+    "description": "Tooltip: fechar o menu de configurações."
+  },
+  "trophies": "Troféus",
+  "@trophies": {
+    "description": "Tooltip do balão de troféus no mapa."
+  },
+  "settings": "Configurações",
+  "@settings": {
+    "description": "Tooltip da engrenagem no HUD da partida."
+  },
+  "playAgain": "Jogar novamente",
+  "@playAgain": {
+    "description": "Tooltip na vitória: jogar a mesma fase de novo."
+  },
+  "tryAgain": "Tentar de novo",
+  "@tryAgain": {
+    "description": "Tooltip na derrota: recomeçar a fase."
+  },
+  "backToLevels": "Voltar para seleção de fases",
+  "@backToLevels": {
+    "description": "Tooltip: sair da partida e voltar ao mapa de fases."
+  },
+  "restartLevel": "Reiniciar a fase",
+  "@restartLevel": {
+    "description": "Tooltip no menu de configurações: recomeçar a fase."
+  },
+  "soundOn": "Ligar som",
+  "@soundOn": {
+    "description": "Tooltip do botão de som (desligado agora)."
+  },
+  "soundOff": "Desligar som",
+  "@soundOff": {
+    "description": "Tooltip do botão de som (ligado agora)."
+  },
+  "musicOn": "Ligar música",
+  "@musicOn": {
+    "description": "Tooltip do botão de música (desligada agora)."
+  },
+  "musicOff": "Desligar música",
+  "@musicOff": {
+    "description": "Tooltip do botão de música (ligada agora)."
+  },
+  "language": "Idioma",
+  "@language": {
+    "description": "Botão de idioma na splash e título da lista de idiomas."
+  },
+  "languageAuto": "Automático (idioma do aparelho)",
+  "@languageAuto": {
+    "description": "Opção da lista: seguir o idioma do aparelho."
+  },
+  "resetProgress": "Apagar progresso",
+  "@resetProgress": {
+    "description": "Tooltip do botão de apagar progresso na splash."
+  },
+  "resetTitle": "Apagar todo o progresso?",
+  "@resetTitle": {
+    "description": "Título do diálogo de confirmação de apagar progresso."
+  },
+  "resetMessage": "Suas fases, estrelas, troféus e configurações serão apagados. Isso não pode ser desfeito.",
+  "@resetMessage": {
+    "description": "Texto do diálogo: o que será apagado (sem desfazer)."
+  },
+  "resetConfirm": "Apagar",
+  "@resetConfirm": {
+    "description": "Botão que confirma apagar o progresso."
+  },
+  "resetDone": "Progresso apagado",
+  "@resetDone": {
+    "description": "Aviso (snackbar) depois de apagar o progresso."
+  },
+  "cancel": "Cancelar",
+  "@cancel": {
+    "description": "Botão de cancelar em diálogos."
+  }
+}
