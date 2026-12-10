@@ -19,5 +19,18 @@
   "resetMessage": "Your levels, stars, trophies and settings will be erased. This can't be undone.",
   "resetConfirm": "Erase",
   "resetDone": "Progress erased",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "colorGlyphsOn": "Show color symbols",
+  "colorGlyphsOff": "Hide color symbols",
+  "help": "Help",
+  "helpTitle": "HELP",
+  "next": "Next",
+  "cardBasicsTitle": "How to play",
+  "cardBasicsText": "Tap the tiles to flip their arcs and lead each color from its arrow to its asterisk.",
+  "cardStartTitle": "Turn the arrow",
+  "cardStartText": "Tap the arrow to change the direction the color leaves in.",
+  "cardWrapTitle": "Edges connect",
+  "cardWrapText": "Whatever leaves one side of the board comes back in on the opposite side.",
+  "cardMeetTitle": "One color per arc",
+  "cardMeetText": "Two colors can't share an arc: when they meet, they stop right there."
 }

@@ -36,14 +36,7 @@ class Sfx {
     iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
   );
 
-  Future<void> _play(String name, {int maxPlayers = 3}) async {
-    if (!enabled || _isTestEnv) return;
-    final now = DateTime.now();
-    final last = _lastStart[name];
-    if (last != null && now.difference(last) < _minGap) return;
-    _lastStart[name] = now;
-    try {
-      final pool = _pools.putIfAbsent(
+  Future<AudioPool> _poolFor(String name, int maxPlayers) => _pools.putIfAbsent(
         name,
         () => AudioPool.create(
           source: AssetSource('sfx/$name.wav'),
@@ -52,7 +45,15 @@ class Sfx {
           audioContext: _sfxContext,
         ),
       );
-      final stop = await (await pool).start();
+
+  Future<void> _play(String name, {int maxPlayers = 3}) async {
+    if (!enabled || _isTestEnv) return;
+    final now = DateTime.now();
+    final last = _lastStart[name];
+    if (last != null && now.difference(last) < _minGap) return;
+    _lastStart[name] = now;
+    try {
+      final stop = await (await _poolFor(name, maxPlayers)).start();
       Future.delayed(_recycleAfter, () {
         stop().catchError((_) {});
       });
@@ -67,4 +68,28 @@ class Sfx {
   void win() => _play('win'); // fase completa
   void lose() => _play('lose'); // toques esgotados
   void start() => _play('start'); // início de fase
+
+  /// Sons da contagem dos toques extras (porte do `count_N` do ARCO): os
+  /// passos sobem a escala pentatônica (dó, ré, mi, sol) e o último toca o
+  /// fecho brilhante.
+  static String _extraTapSound(int step, int total) =>
+      step >= total ? 'count_10' : 'count_${step.clamp(1, 4)}';
+
+  /// Passo [step] (1..[total]) da contagem dos toques extras.
+  void extraTap(int step, int total) =>
+      _play(_extraTapSound(step, total), maxPlayers: 1);
+
+  /// Cria os pools da contagem antes de ela começar — criar o player e
+  /// carregar o arquivo na hora atrasaria o 1º som.
+  Future<void> preloadExtraTapCount(int total) async {
+    if (!enabled || _isTestEnv) return;
+    for (var step = 1; step <= total; step++) {
+      final name = _extraTapSound(step, total);
+      try {
+        await _poolFor(name, 1);
+      } catch (_) {
+        _pools.remove(name);
+      }
+    }
+  }
 }

@@ -19,5 +19,18 @@
   "resetMessage": "Các màn chơi, sao, cúp và cài đặt của bạn sẽ bị xóa. Không thể hoàn tác.",
   "resetConfirm": "Xóa",
   "resetDone": "Đã xóa tiến trình",
-  "cancel": "Hủy"
+  "cancel": "Hủy",
+  "colorGlyphsOn": "Hiện ký hiệu màu",
+  "colorGlyphsOff": "Ẩn ký hiệu màu",
+  "help": "Trợ giúp",
+  "helpTitle": "TRỢ GIÚP",
+  "next": "Tiếp",
+  "cardBasicsTitle": "Cách chơi",
+  "cardBasicsText": "Chạm vào các ô để xoay cung và đưa mỗi màu từ mũi tên đến dấu sao.",
+  "cardStartTitle": "Xoay mũi tên",
+  "cardStartText": "Chạm vào mũi tên để đổi hướng đi của màu.",
+  "cardWrapTitle": "Các cạnh nối liền",
+  "cardWrapText": "Thứ gì ra khỏi một cạnh bảng sẽ vào lại từ cạnh đối diện.",
+  "cardMeetTitle": "Mỗi cung một màu",
+  "cardMeetText": "Hai màu không thể đi chung một cung: gặp nhau là dừng lại ở đó."
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../../accessibility/accessibility_settings.dart';
 import '../../ads/ads_service.dart';
 import '../../audio/music.dart';
 import '../../audio/sfx.dart';
@@ -12,29 +13,16 @@ import '../../controller/progress.dart';
 import '../../controller/trophy_service.dart';
 import '../../core/engine.dart';
 import '../board/board_painter.dart';
+import '../board/hint_hand.dart';
 import '../widgets/app_background.dart';
 import '../widgets/hud_top.dart';
 import '../overlays/game_dialogs.dart';
-import '../overlays/trophy_dialog.dart';
+import '../tutorial/tutorial_card_dialog.dart';
 
 const int animDelayMs = 100;
 
 class _RepaintNotifier extends ChangeNotifier {
   void tick() => notifyListeners();
-}
-
-/// Um traço (célula + idx) reivindicado por uma cadeia ao longo do seu
-/// caminho resolvido — ver `_GameScreenState._resolveChain`.
-class _Step {
-  final String key;
-  final int idx;
-  const _Step(this.key, this.idx);
-
-  @override
-  bool operator ==(Object other) =>
-      other is _Step && other.key == key && other.idx == idx;
-  @override
-  int get hashCode => Object.hash(key, idx);
 }
 
 class GameScreen extends StatefulWidget {
@@ -67,10 +55,10 @@ class _GameScreenState extends State<GameScreen>
   /// cadeia sem cancelar as caminhadas em andamento das outras.
   List<int> _chainRunIds = [];
 
-  /// Último caminho resolvido de cada cadeia (ver [_resolveAll]) — usado
+  /// Último caminho resolvido de cada cadeia (ver `resolveChains`) — usado
   /// pra comparar com o novo caminho a cada toque e reanimar só o trecho
   /// que de fato mudou.
-  List<List<_Step>> _chainSteps = [];
+  List<List<ChainStep>> _chainSteps = [];
   bool _boardLocked = false;
   int _stars = 0;
   bool _showNext = false;
@@ -82,6 +70,14 @@ class _GameScreenState extends State<GameScreen>
   /// tentativa — vitória depois disso conta pro troféu `comeback`. Zerado
   /// a cada tentativa nova (`_startLevel`/`_resetBoard`), não persistido.
   bool _usedVideoThisAttempt = false;
+
+  /// Dica por inatividade (porte do ARCO): a 1ª da fase depois de
+  /// [_hintDelayFirst] parado, as seguintes depois de [_hintDelayLater].
+  static const _hintDelayFirst = Duration(seconds: 5);
+  static const _hintDelayLater = Duration(seconds: 10);
+  Timer? _hintTimer;
+  Pos? _hint;
+  bool _hintShownThisLevel = false;
 
   /// Incrementado a cada tentativa nova — callbacks atrasados (derrota,
   /// contagem do +5, vitória) de uma tentativa anterior se descartam.
@@ -104,7 +100,10 @@ class _GameScreenState extends State<GameScreen>
     _level = widget.level;
     _startLevel(_level);
     Music.instance.play(MusicTrack.game);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadBanner());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadBanner();
+      _maybeShowTutorial();
+    });
   }
 
   @override
@@ -113,6 +112,7 @@ class _GameScreenState extends State<GameScreen>
     for (var i = 0; i < _chainRunIds.length; i++) {
       _chainRunIds[i]++;
     }
+    _hintTimer?.cancel();
     _ticker.dispose();
     _repaint.dispose();
     _particleRepaint.dispose();
@@ -120,6 +120,13 @@ class _GameScreenState extends State<GameScreen>
     // De volta ao menu: retoma a trilha dos menus.
     Music.instance.play(MusicTrack.map);
     super.dispose();
+  }
+
+  /// Card do tutorial da fase (1ª vez) — a dica espera ele fechar.
+  Future<void> _maybeShowTutorial() async {
+    _hintTimer?.cancel();
+    await maybeShowTutorialForLevel(context, _level.id, _level.chains);
+    if (mounted) _touchHintTimer();
   }
 
   /// Banner adaptativo ancorado, dimensionado pela largura da tela
@@ -176,6 +183,42 @@ class _GameScreenState extends State<GameScreen>
     Sfx.instance.start();
     if (mounted) setState(() {});
     _runAllChains();
+    _hintShownThisLevel = false;
+    _touchHintTimer();
+  }
+
+  /// Recomeça a contagem da dica (qualquer toque, nova tentativa…) e apaga
+  /// a que estiver na tela. Sem contagem com o tabuleiro travado/vencido.
+  void _touchHintTimer() {
+    _hintTimer?.cancel();
+    if (_hint != null && mounted) setState(() => _hint = null);
+    if (_boardLocked || _showNext) return;
+    _hintTimer = Timer(
+      _hintShownThisLevel ? _hintDelayLater : _hintDelayFirst,
+      _showHint,
+    );
+  }
+
+  /// Primeiro toque do caminho mais curto da 1ª cadeia ainda não
+  /// conectada — sem mexer nas células das que já conectaram.
+  void _showHint() {
+    if (!mounted || _boardLocked || _showNext) return;
+    final frozen = <String>{
+      for (var i = 0; i < _board.chains.length; i++)
+        if (_board.chains[i].success)
+          for (final s in _chainSteps[i]) s.key,
+    };
+    for (var i = 0; i < _board.chains.length; i++) {
+      if (_board.chains[i].success) continue;
+      final tap = _board.hintTapForChain(i, frozenCells: frozen);
+      if (tap != null) {
+        setState(() {
+          _hint = tap;
+          _hintShownThisLevel = true;
+        });
+        return;
+      }
+    }
   }
 
   // ── Partículas (confete ao conectar) ──
@@ -238,71 +281,9 @@ class _GameScreenState extends State<GameScreen>
     for (final ch in _board.chains) {
       ch.success = false;
     }
-    _chainSteps = List.filled(_board.chains.length, const <_Step>[]);
+    _chainSteps = List.filled(_board.chains.length, const <ChainStep>[]);
     if (mounted) setState(() {});
     _reresolveAndAnimate();
-  }
-
-  /// Resolve o caminho de uma cadeia (síncrono, sem tocar em `_highlighted`)
-  /// a partir do início dela, reivindicando cada traço (célula, idx) que
-  /// atravessa em [claims]. Para (sem reivindicar a última célula) se um
-  /// traço necessário já pertence a outra cadeia, se entra em laço, ou se
-  /// alcança um início/fim de QUALQUER cadeia que não seja o seu próprio fim.
-  ({List<_Step> steps, bool success}) _resolveChain(
-      int chainIdx, Map<String, Map<int, int>> claims) {
-    final board = _board;
-    final rows = board.rows;
-    final cols = board.cols;
-    final ch = board.chains[chainIdx];
-    final d0 = exitToDelta[ch.startDir]!;
-    var cur = Pos((ch.start.r + d0[0] + rows) % rows,
-        (ch.start.c + d0[1] + cols) % cols);
-    var entry = opposite(ch.startDir);
-    final steps = <_Step>[];
-    final seenStates = <String>{};
-
-    while (true) {
-      final isOwnEndCell = cur.r == ch.end.r && cur.c == ch.end.c;
-      if (isOwnEndCell) return (steps: steps, success: true);
-      if (board.chains.any((c) => c.end.r == cur.r && c.end.c == cur.c)) {
-        return (steps: steps, success: false);
-      }
-      if (board.chains.any((c) => c.start.r == cur.r && c.start.c == cur.c)) {
-        return (steps: steps, success: false);
-      }
-
-      final type = board.grid[cur.r][cur.c];
-      final exit = getExit(type, entry)!;
-      final pIdx = pairIndex(type, entry, exit);
-      final key = cur.key;
-
-      final owner = claims[key]?[pIdx];
-      if (owner != null && owner != chainIdx) {
-        // Outra cadeia já reivindicou este traço — encontro: para aqui,
-        // sem atravessar.
-        return (steps: steps, success: false);
-      }
-
-      final stateKey = '$key,$entry';
-      if (seenStates.contains(stateKey)) return (steps: steps, success: false);
-      seenStates.add(stateKey);
-
-      (claims[key] ??= {})[pIdx] = chainIdx;
-      steps.add(_Step(key, pIdx));
-
-      final d = exitToDelta[exit]!;
-      cur = Pos((cur.r + d[0] + rows) % rows, (cur.c + d[1] + cols) % cols);
-      entry = opposite(exit);
-    }
-  }
-
-  /// Resolve todas as cadeias, em ordem de índice (prioridade de quem
-  /// reivindica um traço primeiro num encontro).
-  List<({List<_Step> steps, bool success})> _resolveAll() {
-    final claims = <String, Map<int, int>>{};
-    return [
-      for (var i = 0; i < _board.chains.length; i++) _resolveChain(i, claims),
-    ];
   }
 
   /// Recalcula o caminho de TODAS as cadeias do zero — mudar uma única
@@ -312,7 +293,7 @@ class _GameScreenState extends State<GameScreen>
   /// Retorna se o tabuleiro resultante está resolvido (todas conectam) —
   /// já é sabido aqui, antes da animação terminar.
   bool _reresolveAndAnimate() {
-    final resolutions = _resolveAll();
+    final resolutions = resolveChains(_board);
     for (var i = 0; i < _board.chains.length; i++) {
       final ch = _board.chains[i];
       final oldSteps = _chainSteps[i];
@@ -349,7 +330,7 @@ class _GameScreenState extends State<GameScreen>
   /// Acende, com o mesmo atraso animado de sempre, os passos de [steps] a
   /// partir de [fromStepIndex] (os anteriores já estão acesos e continuam
   /// como estão). Ao fim, se [success], marca a cadeia como conectada.
-  Future<void> _animateChain(int chainIdx, int myRun, List<_Step> steps,
+  Future<void> _animateChain(int chainIdx, int myRun, List<ChainStep> steps,
       bool success,
       {required int fromStepIndex}) async {
     final ch = _board.chains[chainIdx];
@@ -392,6 +373,7 @@ class _GameScreenState extends State<GameScreen>
   Future<void> _onLevelComplete() async {
     _stars = _computeStars();
     _showNext = true; // bloqueia novos toques no tabuleiro
+    _touchHintTimer();
     Sfx.instance.win();
     if (mounted) setState(() {});
 
@@ -420,12 +402,11 @@ class _GameScreenState extends State<GameScreen>
     // Deixa o confete brilhar antes do diálogo de vitória.
     await Future.delayed(const Duration(milliseconds: 1100));
     if (!mounted || !_showNext) return; // fase reiniciada nesse meio tempo
-    final action = await showVictoryDialog(context, stars: _stars);
-    if (!mounted) return;
-    final newTrophies = await checkAndPersistTrophies();
-    if (newTrophies.isNotEmpty && mounted) {
-      await showTrophyUnlockedDialog(context, ids: newTrophies);
-    }
+    final action = await showVictoryDialog(
+      context,
+      stars: _stars,
+      resolveTrophies: checkAndPersistTrophies,
+    );
     if (!mounted) return;
     switch (action) {
       case VictoryAction.retry:
@@ -488,6 +469,7 @@ class _GameScreenState extends State<GameScreen>
       });
     }
     setState(() {});
+    _touchHintTimer();
   }
 
   /// Toques esgotados: diálogo único de derrota com oferta de vídeo
@@ -502,6 +484,7 @@ class _GameScreenState extends State<GameScreen>
     Progress.instance.everLost.add(_level.id);
     unawaited(Progress.instance.saveEverLost());
 
+    unawaited(Sfx.instance.preloadExtraTapCount(kDefeatExtraTaps));
     final action = await showDefeatDialog(context);
     if (!mounted) return;
     switch (action) {
@@ -528,9 +511,11 @@ class _GameScreenState extends State<GameScreen>
       await Future.delayed(stepDelay);
       if (!mounted || attempt != _attempt) return;
       setState(() => _extraTaps = base + i);
+      Sfx.instance.extraTap(i, kDefeatExtraTaps);
     }
     if (!mounted || attempt != _attempt) return;
     setState(() => _boardLocked = false);
+    _touchHintTimer();
   }
 
   void _resetBoard() {
@@ -544,6 +529,7 @@ class _GameScreenState extends State<GameScreen>
     _attempt++;
     setState(() {});
     _runAllChains();
+    _touchHintTimer();
   }
 
   /// Configurações (engrenagem do HUD): reiniciar, voltar, som e música.
@@ -559,6 +545,11 @@ class _GameScreenState extends State<GameScreen>
       onToggleMusic: (value) {
         Music.instance.enabled = value;
         Progress.instance.saveMusicEnabled(value);
+      },
+      colorGlyphsEnabled: AccessibilitySettings.instance.colorGlyphsEnabled,
+      onToggleColorGlyphs: (value) {
+        setState(() => AccessibilitySettings.instance.colorGlyphsEnabled = value);
+        Progress.instance.saveColorGlyphsEnabled(value);
       },
     );
     if (!mounted) return;
@@ -623,6 +614,8 @@ class _GameScreenState extends State<GameScreen>
                               remaining: _maxTaps - _flipCount,
                               level: _level,
                               onSettings: _openSettings,
+                              showGlyphs: AccessibilitySettings
+                                  .instance.colorGlyphsEnabled,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -679,6 +672,8 @@ class _GameScreenState extends State<GameScreen>
                           board: _board,
                           highlighted: _highlighted,
                           repaint: _repaint,
+                          showGlyphs: AccessibilitySettings
+                              .instance.colorGlyphsEnabled,
                         ),
                       ),
                     ),
@@ -695,6 +690,12 @@ class _GameScreenState extends State<GameScreen>
                         ),
                       ),
                     ),
+                    if (_hint != null)
+                      HintHand(
+                        center: Offset((_hint!.c + 0.5) * cellPx,
+                            (_hint!.r + 0.5) * cellPx),
+                        cellPx: cellPx,
+                      ),
                   ],
                 ),
               ),

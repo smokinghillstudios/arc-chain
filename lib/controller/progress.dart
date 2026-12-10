@@ -11,6 +11,8 @@ class Progress {
   static const _key = 'arcChainProgress';
   static const _soundKey = 'arcChainSound';
   static const _musicKey = 'arcChainMusic';
+  static const _colorGlyphsKey = 'arcChainColorGlyphs';
+  static const _seenTutorialKey = 'arcChainSeenTutorialCards';
   static const _cpKey = 'arcChainCheckpoints';
   static const _lastVisitKey = 'arcChainLastVisitDate';
   static const _consecutiveDaysKey = 'arcChainConsecutiveDays';
@@ -172,6 +174,40 @@ class Progress {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_musicKey, value);
+    } catch (_) {}
+  }
+
+  /// Cards do tutorial já mostrados sozinhos (cada um aparece uma vez só;
+  /// a Ajuda (?) mostra todos sempre).
+  Future<Set<String>> loadSeenTutorialCards() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return (prefs.getStringList(_seenTutorialKey) ?? const []).toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> saveSeenTutorialCards(Set<String> ids) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_seenTutorialKey, ids.toList());
+    } catch (_) {}
+  }
+
+  Future<bool> loadColorGlyphsEnabled() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_colorGlyphsKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> saveColorGlyphsEnabled(bool value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_colorGlyphsKey, value);
     } catch (_) {}
   }
 

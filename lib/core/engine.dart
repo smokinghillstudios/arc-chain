@@ -227,6 +227,15 @@ class GameBoard {
       : originalGrid = grid.map((r) => List<String>.from(r)).toList(),
         originalStartDirs = chains.map((c) => c.startDir).toList();
 
+  /// Tabuleiro montado à mão (cenas do tutorial) — sem geração nem metas
+  /// de toques.
+  GameBoard.custom({
+    required int rows,
+    required int cols,
+    required List<List<String>> grid,
+    required List<Chain> chains,
+  }) : this._(rows, cols, grid, chains, 0, 0);
+
   void reset() {
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
@@ -404,6 +413,95 @@ class GameBoard {
     }
 
     return best;
+  }
+
+  /// Dica: o próximo toque que leva a cadeia [chainIdx] ao próprio fim pelo
+  /// caminho de menos toques, no estado ATUAL do tabuleiro — `start` da
+  /// cadeia (girar a seta) ou uma célula A/B (trocar). `null` se a cadeia
+  /// não tem caminho (ou já chega sem toque nenhum). Mesmo 0-1 BFS de
+  /// [_realMinTapsForChain], guardando de onde veio cada estado pra
+  /// reconstruir o 1º toque. Células em [frozenCells] (as de cadeias já
+  /// conectadas) só podem ser atravessadas como estão — a dica nunca sugere
+  /// desfazer o que já está certo.
+  Pos? hintTapForChain(int chainIdx, {Set<String> frozenCells = const {}}) {
+    final ch = chains[chainIdx];
+    final stateCount = 4 + rows * cols * 4;
+    int gridId(int r, int c, int entry) => 4 + ((r * cols) + c) * 4 + entry;
+    final markerCell = List<bool>.filled(rows * cols, false);
+    for (final o in chains) {
+      markerCell[o.end.r * cols + o.end.c] = true;
+      markerCell[o.start.r * cols + o.start.c] = true;
+    }
+    final dist = List<int>.filled(stateCount, 1 << 30);
+    final done = List<bool>.filled(stateCount, false);
+    final parent = List<int>.filled(stateCount, -1);
+    // Toque feito na aresta que chegou a cada estado: -1 nenhum, -2 girar a
+    // seta de início, >= 0 índice da célula trocada.
+    final tapOnEdge = List<int>.filled(stateCount, -1);
+    final dq = Queue<int>();
+
+    void relax(int from, int id, int newDist, int tap) {
+      if (!done[id] && newDist < dist[id]) {
+        dist[id] = newDist;
+        parent[id] = from;
+        tapOnEdge[id] = tap;
+        if (tap == -1) {
+          dq.addFirst(id);
+        } else {
+          dq.addLast(id);
+        }
+      }
+    }
+
+    dist[ch.startDir] = 0;
+    dq.add(ch.startDir);
+    var bestEnd = -1;
+    while (dq.isNotEmpty) {
+      final id = dq.removeFirst();
+      if (done[id]) continue;
+      done[id] = true;
+      final d = dist[id];
+      if (id < 4) {
+        relax(id, (id + 1) % 4, d + 1, -2);
+        final d0 = exitToDelta[id]!;
+        final r0 = (ch.start.r + d0[0] + rows) % rows;
+        final c0 = (ch.start.c + d0[1] + cols) % cols;
+        relax(id, gridId(r0, c0, opposite(id)), d, -1);
+        continue;
+      }
+      final rest = id - 4;
+      final entry = rest % 4;
+      final c = (rest ~/ 4) % cols;
+      final r = rest ~/ (4 * cols);
+      if (r == ch.end.r && c == ch.end.c) {
+        bestEnd = id;
+        break; // 0-1 BFS: o 1º fim tirado da fila é o de menor custo
+      }
+      if (markerCell[r * cols + c]) continue;
+      final type = grid[r][c];
+      final frozen = frozenCells.contains('$r,$c');
+      for (final candidate in type == 'D' ? const ['D'] : const ['A', 'B']) {
+        final matches = type == candidate;
+        if (!matches && frozen) continue;
+        final exit = getExit(candidate, entry)!;
+        final dl = exitToDelta[exit]!;
+        final nr = (r + dl[0] + rows) % rows;
+        final nc = (c + dl[1] + cols) % cols;
+        relax(id, gridId(nr, nc, opposite(exit)), matches ? d : d + 1,
+            matches ? -1 : r * cols + c);
+      }
+    }
+    if (bestEnd < 0) return null;
+
+    // Volta pelo caminho; o último toque encontrado (andando de trás pra
+    // frente) é o 1º toque a partir do estado atual.
+    var tap = -1;
+    for (var id = bestEnd; id >= 0 && id != ch.startDir; id = parent[id]) {
+      if (tapOnEdge[id] != -1) tap = tapOnEdge[id];
+    }
+    if (tap == -1) return null;
+    if (tap == -2) return ch.start;
+    return Pos(tap ~/ cols, tap % cols);
   }
 
   /// Cópia nova (estado inicial da fase) — grade e cadeias independentes,
@@ -624,5 +722,82 @@ class GameBoard {
         minTaps + [3, (minTaps * 0.5).ceil()].reduce((a, b) => a > b ? a : b);
     final maxTaps = maxTapsRaw < kMinMaxTaps ? kMinMaxTaps : maxTapsRaw;
     return GameBoard._(rows, cols, grid, chains, minTaps, maxTaps);
+  }
+}
+
+/// Um traço (célula + idx) reivindicado por uma cadeia ao longo do seu
+/// caminho resolvido — ver [resolveChains].
+class ChainStep {
+  final String key;
+  final int idx;
+  const ChainStep(this.key, this.idx);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ChainStep && other.key == key && other.idx == idx;
+  @override
+  int get hashCode => Object.hash(key, idx);
+}
+
+/// Caminho resolvido de uma cadeia e se ela chega ao próprio fim.
+typedef ChainResolution = ({List<ChainStep> steps, bool success});
+
+/// Resolve o caminho de todas as cadeias de [board], em ordem de índice:
+/// cada uma reivindica os traços (célula, idx) que atravessa, e a primeira
+/// a alcançar um traço fica dona dele — outra cadeia que precisaria do mesmo
+/// traço PARA ali (encontro). Uma cadeia também para se entra em laço ou
+/// alcança um início/fim que não é o seu próprio fim. Usado pela partida e
+/// pelas cenas do tutorial.
+List<ChainResolution> resolveChains(GameBoard board) {
+  final claims = <String, Map<int, int>>{};
+  return [
+    for (var i = 0; i < board.chains.length; i++)
+      _resolveChain(board, i, claims),
+  ];
+}
+
+ChainResolution _resolveChain(
+    GameBoard board, int chainIdx, Map<String, Map<int, int>> claims) {
+  final rows = board.rows;
+  final cols = board.cols;
+  final ch = board.chains[chainIdx];
+  final d0 = exitToDelta[ch.startDir]!;
+  var cur =
+      Pos((ch.start.r + d0[0] + rows) % rows, (ch.start.c + d0[1] + cols) % cols);
+  var entry = opposite(ch.startDir);
+  final steps = <ChainStep>[];
+  final seenStates = <String>{};
+
+  while (true) {
+    final isOwnEndCell = cur.r == ch.end.r && cur.c == ch.end.c;
+    if (isOwnEndCell) return (steps: steps, success: true);
+    if (board.chains.any((c) => c.end.r == cur.r && c.end.c == cur.c)) {
+      return (steps: steps, success: false);
+    }
+    if (board.chains.any((c) => c.start.r == cur.r && c.start.c == cur.c)) {
+      return (steps: steps, success: false);
+    }
+
+    final type = board.grid[cur.r][cur.c];
+    final exit = getExit(type, entry)!;
+    final pIdx = pairIndex(type, entry, exit);
+    final key = cur.key;
+
+    final owner = claims[key]?[pIdx];
+    if (owner != null && owner != chainIdx) {
+      // Outra cadeia já reivindicou este traço — encontro: para aqui.
+      return (steps: steps, success: false);
+    }
+
+    final stateKey = '$key,$entry';
+    if (seenStates.contains(stateKey)) return (steps: steps, success: false);
+    seenStates.add(stateKey);
+
+    (claims[key] ??= {})[pIdx] = chainIdx;
+    steps.add(ChainStep(key, pIdx));
+
+    final d = exitToDelta[exit]!;
+    cur = Pos((cur.r + d[0] + rows) % rows, (cur.c + d[1] + cols) % cols);
+    entry = opposite(exit);
   }
 }

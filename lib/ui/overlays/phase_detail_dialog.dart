@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../accessibility/accessibility_settings.dart';
 import '../../core/engine.dart';
+import '../widgets/color_glyph.dart';
 import '../theme.dart';
 
 /// Abre o detalhe da fase (identificação visual, no padrão do ARCO).
@@ -26,6 +28,7 @@ class PhaseDetailDialog extends StatelessWidget {
     // Gera o tabuleiro (determinístico por seed) só para exibir os números
     // reais da fase — mesma fonte de verdade do jogo.
     final board = GameBoard.generate(level);
+    final glyphs = AccessibilitySettings.instance.colorGlyphsEnabled;
 
     return Dialog(
       backgroundColor: const Color(0xFFFAFAF8),
@@ -60,13 +63,13 @@ class PhaseDetailDialog extends StatelessWidget {
                   for (var i = 0; i < level.chains; i++)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3.5),
-                      child: Container(
-                        width: 16,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: chainColors[i],
-                          shape: BoxShape.circle,
-                        ),
+                      // Com símbolos de cor, a bolinha cresce pra caber o
+                      // símbolo legível.
+                      child: ChainColorDot(
+                        color: chainColors[i],
+                        index: i,
+                        size: glyphs ? 22 : 16,
+                        showGlyph: glyphs,
                       ),
                     ),
                 ],

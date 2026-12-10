@@ -68,4 +68,47 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get cancel => 'Annuleren';
+
+  @override
+  String get colorGlyphsOn => 'Kleursymbolen tonen';
+
+  @override
+  String get colorGlyphsOff => 'Kleursymbolen verbergen';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get helpTitle => 'HELP';
+
+  @override
+  String get next => 'Volgende';
+
+  @override
+  String get cardBasicsTitle => 'Hoe speel je';
+
+  @override
+  String get cardBasicsText =>
+      'Tik op de tegels om de bogen te draaien en leid elke kleur van de pijl naar het sterretje.';
+
+  @override
+  String get cardStartTitle => 'Draai de pijl';
+
+  @override
+  String get cardStartText =>
+      'Tik op de pijl om de richting te veranderen waarin de kleur vertrekt.';
+
+  @override
+  String get cardWrapTitle => 'Randen zijn verbonden';
+
+  @override
+  String get cardWrapText =>
+      'Wat aan één kant van het bord vertrekt, komt aan de overkant weer binnen.';
+
+  @override
+  String get cardMeetTitle => 'Eén kleur per boog';
+
+  @override
+  String get cardMeetText =>
+      'Twee kleuren delen geen boog: als ze elkaar tegenkomen, stoppen ze daar.';
 }

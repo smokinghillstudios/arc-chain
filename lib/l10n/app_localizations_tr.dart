@@ -68,4 +68,46 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cancel => 'İptal';
+
+  @override
+  String get colorGlyphsOn => 'Renk sembollerini göster';
+
+  @override
+  String get colorGlyphsOff => 'Renk sembollerini gizle';
+
+  @override
+  String get help => 'Yardım';
+
+  @override
+  String get helpTitle => 'YARDIM';
+
+  @override
+  String get next => 'İleri';
+
+  @override
+  String get cardBasicsTitle => 'Nasıl oynanır';
+
+  @override
+  String get cardBasicsText =>
+      'Yayları çevirmek için taşlara dokun ve her rengi okundan yıldızına ulaştır.';
+
+  @override
+  String get cardStartTitle => 'Oku çevir';
+
+  @override
+  String get cardStartText => 'Rengin çıktığı yönü değiştirmek için oka dokun.';
+
+  @override
+  String get cardWrapTitle => 'Kenarlar birleşir';
+
+  @override
+  String get cardWrapText =>
+      'Tahtanın bir yanından çıkan karşı yandan geri girer.';
+
+  @override
+  String get cardMeetTitle => 'Her yaya bir renk';
+
+  @override
+  String get cardMeetText =>
+      'İki renk aynı yayı paylaşamaz: karşılaştıklarında orada dururlar.';
 }

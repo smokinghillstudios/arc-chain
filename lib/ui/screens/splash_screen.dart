@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../accessibility/accessibility_settings.dart';
 import '../../audio/music.dart';
 import '../../audio/sfx.dart';
 import '../../controller/progress.dart';
@@ -235,6 +236,7 @@ Future<void> _confirmReset(BuildContext context) async {
   await Progress.instance.resetAll();
   Sfx.instance.enabled = true;
   Music.instance.enabled = true;
+  AccessibilitySettings.instance.colorGlyphsEnabled = false;
   LocaleSettings.locale.value = null;
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(

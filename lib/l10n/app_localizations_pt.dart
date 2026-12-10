@@ -68,4 +68,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cancel => 'Cancelar';
+
+  @override
+  String get colorGlyphsOn => 'Mostrar símbolos das cores';
+
+  @override
+  String get colorGlyphsOff => 'Esconder símbolos das cores';
+
+  @override
+  String get help => 'Ajuda';
+
+  @override
+  String get helpTitle => 'AJUDA';
+
+  @override
+  String get next => 'Próximo';
+
+  @override
+  String get cardBasicsTitle => 'Como jogar';
+
+  @override
+  String get cardBasicsText =>
+      'Toque nas peças para girar os arcos e levar cada cor da seta até o asterisco.';
+
+  @override
+  String get cardStartTitle => 'Gire a seta';
+
+  @override
+  String get cardStartText =>
+      'Toque na seta para mudar a direção em que a cor sai.';
+
+  @override
+  String get cardWrapTitle => 'As bordas se ligam';
+
+  @override
+  String get cardWrapText =>
+      'O que sai por um lado do tabuleiro entra pelo lado oposto.';
+
+  @override
+  String get cardMeetTitle => 'Uma cor por arco';
+
+  @override
+  String get cardMeetText =>
+      'Duas cores não passam pelo mesmo arco: quando se encontram, param ali.';
 }

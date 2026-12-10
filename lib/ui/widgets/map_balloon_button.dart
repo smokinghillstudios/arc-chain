@@ -8,7 +8,10 @@ import '../theme.dart';
 /// `_MapBalloonButton` do ARCO — usado no mapa de fases e na sala de
 /// troféus.
 class MapBalloonButton extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+
+  /// Ícone desenhado à mão no lugar de [icon] (recebe a cor do estado).
+  final Widget Function(Color color)? iconBuilder;
   final String tooltip;
   final VoidCallback onTap;
   final bool active;
@@ -16,7 +19,8 @@ class MapBalloonButton extends StatelessWidget {
 
   const MapBalloonButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.iconBuilder,
     required this.tooltip,
     required this.onTap,
     this.active = false,
@@ -25,6 +29,7 @@ class MapBalloonButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = active ? Colors.white : ink.withValues(alpha: 0.55);
     return Tooltip(
       message: tooltip,
       child: Stack(
@@ -41,10 +46,9 @@ class MapBalloonButton extends StatelessWidget {
               child: SizedBox(
                 width: 48,
                 height: 48,
-                child: Icon(
-                  icon,
-                  size: 22,
-                  color: active ? Colors.white : ink.withValues(alpha: 0.55),
+                child: Center(
+                  child: iconBuilder?.call(iconColor) ??
+                      Icon(icon, size: 22, color: iconColor),
                 ),
               ),
             ),

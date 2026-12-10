@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/engine.dart';
+import 'color_glyph.dart';
 import '../../l10n/l10n.dart';
 
 /// HUD superior estilo ARCO: toques | fase | engrenagem, em cards creme
@@ -11,12 +12,16 @@ class HudTop extends StatelessWidget {
   final LevelDef level;
   final VoidCallback onSettings;
 
+  /// Símbolos de cor nas bolinhas (acessibilidade).
+  final bool showGlyphs;
+
   const HudTop({
     super.key,
     required this.width,
     required this.remaining,
     required this.level,
     required this.onSettings,
+    this.showGlyphs = false,
   });
 
   @override
@@ -43,21 +48,19 @@ class HudTop extends StatelessWidget {
                     for (var i = 0; i < level.chains; i++)
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 4 * scale),
-                        child: Container(
-                          // Tamanho fixo por escala do HUD — não encolhe com
-                          // menos cores, só o grupo fica mais estreito.
-                          width: 22 * scale,
-                          height: 22 * scale,
-                          decoration: BoxDecoration(
-                            color: chainColors[i],
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: chainColors[i].withValues(alpha: 0.35),
-                                blurRadius: 4 * scale,
-                              ),
-                            ],
-                          ),
+                        // Tamanho fixo por escala do HUD — não encolhe com
+                        // menos cores, só o grupo fica mais estreito.
+                        child: ChainColorDot(
+                          color: chainColors[i],
+                          index: i,
+                          size: 22 * scale,
+                          showGlyph: showGlyphs,
+                          shadow: [
+                            BoxShadow(
+                              color: chainColors[i].withValues(alpha: 0.35),
+                              blurRadius: 4 * scale,
+                            ),
+                          ],
                         ),
                       ),
                   ],

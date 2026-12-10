@@ -79,5 +79,57 @@
   "cancel": "Cancelar",
   "@cancel": {
     "description": "Botão de cancelar em diálogos."
+  },
+  "colorGlyphsOn": "Mostrar símbolos das cores",
+  "@colorGlyphsOn": {
+    "description": "Tooltip do botão de símbolos das cores (desligado agora)."
+  },
+  "colorGlyphsOff": "Esconder símbolos das cores",
+  "@colorGlyphsOff": {
+    "description": "Tooltip do botão de símbolos das cores (ligado agora)."
+  },
+  "help": "Ajuda",
+  "@help": {
+    "description": "Tooltip do balão de ajuda (?) no mapa."
+  },
+  "helpTitle": "AJUDA",
+  "@helpTitle": {
+    "description": "Título da galeria de ajuda (caixa alta)."
+  },
+  "next": "Próximo",
+  "@next": {
+    "description": "Rótulo embaixo da seta de avançar dos cards do tutorial."
+  },
+  "cardBasicsTitle": "Como jogar",
+  "@cardBasicsTitle": {
+    "description": "Card do tutorial: como jogar (título)."
+  },
+  "cardBasicsText": "Toque nas peças para girar os arcos e levar cada cor da seta até o asterisco.",
+  "@cardBasicsText": {
+    "description": "Card do tutorial: tocar nas peças leva a cor da seta ao asterisco."
+  },
+  "cardStartTitle": "Gire a seta",
+  "@cardStartTitle": {
+    "description": "Card do tutorial: girar a seta de início (título)."
+  },
+  "cardStartText": "Toque na seta para mudar a direção em que a cor sai.",
+  "@cardStartText": {
+    "description": "Card do tutorial: tocar na seta muda a direção da cor."
+  },
+  "cardWrapTitle": "As bordas se ligam",
+  "@cardWrapTitle": {
+    "description": "Card do tutorial: bordas conectadas (título)."
+  },
+  "cardWrapText": "O que sai por um lado do tabuleiro entra pelo lado oposto.",
+  "@cardWrapText": {
+    "description": "Card do tutorial: o que sai por um lado entra pelo oposto."
+  },
+  "cardMeetTitle": "Uma cor por arco",
+  "@cardMeetTitle": {
+    "description": "Card do tutorial: uma cor por arco (título)."
+  },
+  "cardMeetText": "Duas cores não passam pelo mesmo arco: quando se encontram, param ali.",
+  "@cardMeetText": {
+    "description": "Card do tutorial: cores que se encontram param ali."
   }
 }

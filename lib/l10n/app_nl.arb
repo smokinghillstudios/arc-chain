@@ -19,5 +19,18 @@
   "resetMessage": "Je levels, sterren, trofeeën en instellingen worden gewist. Dit kan niet ongedaan worden gemaakt.",
   "resetConfirm": "Wissen",
   "resetDone": "Voortgang gewist",
-  "cancel": "Annuleren"
+  "cancel": "Annuleren",
+  "colorGlyphsOn": "Kleursymbolen tonen",
+  "colorGlyphsOff": "Kleursymbolen verbergen",
+  "help": "Help",
+  "helpTitle": "HELP",
+  "next": "Volgende",
+  "cardBasicsTitle": "Hoe speel je",
+  "cardBasicsText": "Tik op de tegels om de bogen te draaien en leid elke kleur van de pijl naar het sterretje.",
+  "cardStartTitle": "Draai de pijl",
+  "cardStartText": "Tik op de pijl om de richting te veranderen waarin de kleur vertrekt.",
+  "cardWrapTitle": "Randen zijn verbonden",
+  "cardWrapText": "Wat aan één kant van het bord vertrekt, komt aan de overkant weer binnen.",
+  "cardMeetTitle": "Eén kleur per boog",
+  "cardMeetText": "Twee kleuren delen geen boog: als ze elkaar tegenkomen, stoppen ze daar."
 }

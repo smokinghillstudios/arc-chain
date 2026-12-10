@@ -68,4 +68,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cancel => 'Annuler';
+
+  @override
+  String get colorGlyphsOn => 'Afficher les symboles de couleur';
+
+  @override
+  String get colorGlyphsOff => 'Masquer les symboles de couleur';
+
+  @override
+  String get help => 'Aide';
+
+  @override
+  String get helpTitle => 'AIDE';
+
+  @override
+  String get next => 'Suivant';
+
+  @override
+  String get cardBasicsTitle => 'Comment jouer';
+
+  @override
+  String get cardBasicsText =>
+      'Touchez les pièces pour tourner les arcs et mener chaque couleur de sa flèche à son astérisque.';
+
+  @override
+  String get cardStartTitle => 'Tournez la flèche';
+
+  @override
+  String get cardStartText =>
+      'Touchez la flèche pour changer la direction de départ de la couleur.';
+
+  @override
+  String get cardWrapTitle => 'Les bords se rejoignent';
+
+  @override
+  String get cardWrapText =>
+      'Ce qui sort d\'un côté du plateau rentre par le côté opposé.';
+
+  @override
+  String get cardMeetTitle => 'Une couleur par arc';
+
+  @override
+  String get cardMeetText =>
+      'Deux couleurs ne partagent pas un arc : quand elles se rencontrent, elles s\'arrêtent là.';
 }

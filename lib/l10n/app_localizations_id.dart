@@ -68,4 +68,47 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cancel => 'Batal';
+
+  @override
+  String get colorGlyphsOn => 'Tampilkan simbol warna';
+
+  @override
+  String get colorGlyphsOff => 'Sembunyikan simbol warna';
+
+  @override
+  String get help => 'Bantuan';
+
+  @override
+  String get helpTitle => 'BANTUAN';
+
+  @override
+  String get next => 'Berikutnya';
+
+  @override
+  String get cardBasicsTitle => 'Cara bermain';
+
+  @override
+  String get cardBasicsText =>
+      'Ketuk kepingan untuk memutar busur dan bawa setiap warna dari panah ke tanda bintangnya.';
+
+  @override
+  String get cardStartTitle => 'Putar panah';
+
+  @override
+  String get cardStartText =>
+      'Ketuk panah untuk mengubah arah keluarnya warna.';
+
+  @override
+  String get cardWrapTitle => 'Tepi saling terhubung';
+
+  @override
+  String get cardWrapText =>
+      'Yang keluar dari satu sisi papan masuk lagi dari sisi seberangnya.';
+
+  @override
+  String get cardMeetTitle => 'Satu warna per busur';
+
+  @override
+  String get cardMeetText =>
+      'Dua warna tidak bisa berbagi busur: saat bertemu, keduanya berhenti di situ.';
 }

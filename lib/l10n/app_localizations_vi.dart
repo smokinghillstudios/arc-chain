@@ -68,4 +68,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get cancel => 'Hủy';
+
+  @override
+  String get colorGlyphsOn => 'Hiện ký hiệu màu';
+
+  @override
+  String get colorGlyphsOff => 'Ẩn ký hiệu màu';
+
+  @override
+  String get help => 'Trợ giúp';
+
+  @override
+  String get helpTitle => 'TRỢ GIÚP';
+
+  @override
+  String get next => 'Tiếp';
+
+  @override
+  String get cardBasicsTitle => 'Cách chơi';
+
+  @override
+  String get cardBasicsText =>
+      'Chạm vào các ô để xoay cung và đưa mỗi màu từ mũi tên đến dấu sao.';
+
+  @override
+  String get cardStartTitle => 'Xoay mũi tên';
+
+  @override
+  String get cardStartText => 'Chạm vào mũi tên để đổi hướng đi của màu.';
+
+  @override
+  String get cardWrapTitle => 'Các cạnh nối liền';
+
+  @override
+  String get cardWrapText =>
+      'Thứ gì ra khỏi một cạnh bảng sẽ vào lại từ cạnh đối diện.';
+
+  @override
+  String get cardMeetTitle => 'Mỗi cung một màu';
+
+  @override
+  String get cardMeetText =>
+      'Hai màu không thể đi chung một cung: gặp nhau là dừng lại ở đó.';
 }

@@ -1,6 +1,9 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'accessibility/accessibility_settings.dart';
 import 'ads/ads_service.dart';
 import 'audio/music.dart';
 import 'audio/sfx.dart';
@@ -11,13 +14,25 @@ import 'ui/screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  unawaited(
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]));
+  // O 1º frame só espera as preferências e o progresso (a splash decide a
+  // visita diária com ele). O AdMob (que sobe WebView e serviços do Google,
+  // pesado num aparelho modesto) fica pra depois da splash aparecer — como
+  // no ARCO: ninguém precisa de anúncio nos primeiros segundos.
   await Progress.instance.load();
   Sfx.instance.enabled = await Progress.instance.loadSoundEnabled();
   Music.instance.enabled = await Progress.instance.loadMusicEnabled();
+  AccessibilitySettings.instance.colorGlyphsEnabled =
+      await Progress.instance.loadColorGlyphsEnabled();
   await LocaleSettings.load();
-  AdsService.instance.init(); // pré-carrega o rewarded em segundo plano
   runApp(const ArcChainApp());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    Future<void>.delayed(
+      const Duration(seconds: 3),
+      () => unawaited(AdsService.instance.init()),
+    );
+  });
 }
 
 class ArcChainApp extends StatelessWidget {

@@ -19,5 +19,18 @@
   "resetMessage": "Se borrarán tus niveles, estrellas, trofeos y ajustes. Esto no se puede deshacer.",
   "resetConfirm": "Borrar",
   "resetDone": "Progreso borrado",
-  "cancel": "Cancelar"
+  "cancel": "Cancelar",
+  "colorGlyphsOn": "Mostrar símbolos de color",
+  "colorGlyphsOff": "Ocultar símbolos de color",
+  "help": "Ayuda",
+  "helpTitle": "AYUDA",
+  "next": "Siguiente",
+  "cardBasicsTitle": "Cómo jugar",
+  "cardBasicsText": "Toca las piezas para girar los arcos y llevar cada color de su flecha a su asterisco.",
+  "cardStartTitle": "Gira la flecha",
+  "cardStartText": "Toca la flecha para cambiar la dirección en que sale el color.",
+  "cardWrapTitle": "Los bordes se conectan",
+  "cardWrapText": "Lo que sale por un lado del tablero entra por el lado opuesto.",
+  "cardMeetTitle": "Un color por arco",
+  "cardMeetText": "Dos colores no pueden compartir un arco: cuando se encuentran, se detienen ahí."
 }

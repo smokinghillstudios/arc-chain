@@ -19,5 +19,18 @@
   "resetMessage": "Twoje poziomy, gwiazdki, trofea i ustawienia zostaną usunięte. Tego nie da się cofnąć.",
   "resetConfirm": "Usuń",
   "resetDone": "Postęp usunięty",
-  "cancel": "Anuluj"
+  "cancel": "Anuluj",
+  "colorGlyphsOn": "Pokaż symbole kolorów",
+  "colorGlyphsOff": "Ukryj symbole kolorów",
+  "help": "Pomoc",
+  "helpTitle": "POMOC",
+  "next": "Dalej",
+  "cardBasicsTitle": "Jak grać",
+  "cardBasicsText": "Dotykaj płytek, aby obracać łuki i doprowadzić każdy kolor od strzałki do gwiazdki.",
+  "cardStartTitle": "Obróć strzałkę",
+  "cardStartText": "Dotknij strzałki, aby zmienić kierunek, w którym wychodzi kolor.",
+  "cardWrapTitle": "Krawędzie się łączą",
+  "cardWrapText": "To, co wyjdzie z jednej strony planszy, wraca po przeciwnej stronie.",
+  "cardMeetTitle": "Jeden kolor na łuk",
+  "cardMeetText": "Dwa kolory nie dzielą jednego łuku: gdy się spotkają, zatrzymują się w tym miejscu."
 }

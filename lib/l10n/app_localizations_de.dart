@@ -68,4 +68,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cancel => 'Abbrechen';
+
+  @override
+  String get colorGlyphsOn => 'Farbsymbole anzeigen';
+
+  @override
+  String get colorGlyphsOff => 'Farbsymbole ausblenden';
+
+  @override
+  String get help => 'Hilfe';
+
+  @override
+  String get helpTitle => 'HILFE';
+
+  @override
+  String get next => 'Weiter';
+
+  @override
+  String get cardBasicsTitle => 'So wird gespielt';
+
+  @override
+  String get cardBasicsText =>
+      'Tippe auf die Felder, um die Bögen zu drehen, und führe jede Farbe vom Pfeil zum Sternchen.';
+
+  @override
+  String get cardStartTitle => 'Pfeil drehen';
+
+  @override
+  String get cardStartText =>
+      'Tippe auf den Pfeil, um die Richtung zu ändern, in die die Farbe startet.';
+
+  @override
+  String get cardWrapTitle => 'Ränder sind verbunden';
+
+  @override
+  String get cardWrapText =>
+      'Was das Brett auf einer Seite verlässt, kommt auf der gegenüberliegenden Seite wieder herein.';
+
+  @override
+  String get cardMeetTitle => 'Eine Farbe pro Bogen';
+
+  @override
+  String get cardMeetText =>
+      'Zwei Farben teilen sich keinen Bogen: Wenn sie sich treffen, bleiben sie dort stehen.';
 }

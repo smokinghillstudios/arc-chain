@@ -19,5 +19,18 @@
   "resetMessage": "Livelli, stelle, trofei e impostazioni verranno cancellati. Non si può annullare.",
   "resetConfirm": "Cancella",
   "resetDone": "Progressi cancellati",
-  "cancel": "Annulla"
+  "cancel": "Annulla",
+  "colorGlyphsOn": "Mostra simboli dei colori",
+  "colorGlyphsOff": "Nascondi simboli dei colori",
+  "help": "Aiuto",
+  "helpTitle": "AIUTO",
+  "next": "Avanti",
+  "cardBasicsTitle": "Come si gioca",
+  "cardBasicsText": "Tocca le tessere per girare gli archi e portare ogni colore dalla freccia all'asterisco.",
+  "cardStartTitle": "Ruota la freccia",
+  "cardStartText": "Tocca la freccia per cambiare la direzione da cui parte il colore.",
+  "cardWrapTitle": "I bordi si collegano",
+  "cardWrapText": "Ciò che esce da un lato del tabellone rientra dal lato opposto.",
+  "cardMeetTitle": "Un colore per arco",
+  "cardMeetText": "Due colori non condividono un arco: quando si incontrano, si fermano lì."
 }

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../accessibility/accessibility_settings.dart';
 import '../../ads/ads_service.dart';
 import '../../audio/music.dart';
 import '../../controller/progress.dart';
@@ -13,8 +14,10 @@ import '../overlays/game_dialogs.dart' show kSimulatedAdSeconds;
 import '../overlays/phase_detail_dialog.dart';
 import '../overlays/trophy_dialog.dart';
 import '../theme.dart';
+import '../tutorial/tutorial_card_dialog.dart';
 import '../board/map_background.dart';
 import '../widgets/arc_ring.dart';
+import '../widgets/color_glyph.dart';
 import '../widgets/hex_badge.dart';
 import '../widgets/map_balloon_button.dart';
 import 'game_screen.dart';
@@ -51,6 +54,10 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   /// Estado local do botão de música do cabeçalho (a fonte de verdade é
   /// `Music.instance.enabled`).
   late bool _musicOn = Music.instance.enabled;
+
+  /// Estado local do balão de símbolos de cor (fonte de verdade:
+  /// `AccessibilitySettings.instance.colorGlyphsEnabled`).
+  late bool _glyphsOn = AccessibilitySettings.instance.colorGlyphsEnabled;
 
   /// Há troféu desbloqueado ainda não visto na sala de troféus — acende o
   /// pontinho no balão de entrada.
@@ -90,6 +97,7 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
 
   @override
   void dispose() {
+    _revealTimer?.cancel();
     _scroll.removeListener(_clampScroll);
     _scroll.removeListener(_maybeGrowHorizon);
     _scroll.dispose();
@@ -140,34 +148,88 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     });
   }
 
+  void _toggleColorGlyphs() {
+    setState(() => _glyphsOn = !_glyphsOn);
+    AccessibilitySettings.instance.colorGlyphsEnabled = _glyphsOn;
+    Progress.instance.saveColorGlyphsEnabled(_glyphsOn);
+  }
+
   void _toggleMusic() {
     setState(() => _musicOn = !_musicOn);
     Music.instance.enabled = _musicOn;
     Progress.instance.saveMusicEnabled(_musicOn);
   }
 
-  void _scrollToCurrent() {
+  /// Leva a fase atual pra tela: na abertura, pula direto; ao voltar de
+  /// uma vitória ([animate]), desliza suavemente até lá (como no ARCO).
+  void _scrollToCurrent({bool animate = false}) {
     if (!_scroll.hasClients) return;
     final current = (_completedStreak + 1).clamp(1, _horizonLevels);
     final nodeY = mapHeightFor(_horizonLevels) - 110 - levelSlot(current - 1) * 78.0;
     final viewport = _scroll.position.viewportDimension;
-    _scroll.jumpTo(
-      (nodeY - viewport * 0.55)
-          .clamp(_minScrollOffset, _scroll.position.maxScrollExtent),
-    );
+    final target = (nodeY - viewport * 0.55)
+        .clamp(_minScrollOffset, _scroll.position.maxScrollExtent);
+    if (!animate) {
+      _scroll.jumpTo(target);
+    } else if ((target - _scroll.offset).abs() >= 1) {
+      unawaited(_scroll.animateTo(
+        target,
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeInOutCubic,
+      ));
+    }
+  }
+
+  /// Revelação da fase recém-vencida (ver `LevelMapPainter.revealLevel`).
+  /// `Timer.periodic` com progresso pelo relógio (não por ticks, que podem
+  /// atrasar quando o mapa repinta) — mesma solução do ARCO.
+  int? _revealLevel;
+  double _revealT = 1;
+  Timer? _revealTimer;
+
+  void _animateReveal(int level) {
+    _revealTimer?.cancel();
+    const totalMs = 1000;
+    final clock = Stopwatch()..start();
+    setState(() {
+      _revealLevel = level;
+      _revealT = 0;
+    });
+    _revealTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final done = clock.elapsedMilliseconds >= totalMs;
+      setState(() {
+        _revealT = done ? 1 : clock.elapsedMilliseconds / totalMs;
+        if (done) _revealLevel = null;
+      });
+      if (done) timer.cancel();
+    });
   }
 
   Future<void> _openLevel(int level) async {
     final def = levelForId(level);
     final play = await showPhaseDetailDialog(context, level: def);
     if (play != true || !mounted) return;
+    final wasCleared = (_stars[level] ?? 0) > 0;
+    final oldStreak = _completedStreak;
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => GameScreen(level: def)),
     );
     if (!mounted) return;
+    // 1ª vitória nesta fase: anel/estrelas dela e o anel da nova fase
+    // atual aparecem aos poucos, e o mapa desliza até a nova atual.
+    if (!wasCleared && (_stars[level] ?? 0) > 0) _animateReveal(level);
+    if (_completedStreak != oldStreak) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _scrollToCurrent(animate: true));
+    }
     setState(() {
-      // Música pode ter sido alterada na engrenagem da partida.
+      // Música e símbolos podem ter mudado na engrenagem da partida.
       _musicOn = Music.instance.enabled;
+      _glyphsOn = AccessibilitySettings.instance.colorGlyphsEnabled;
       // Atualiza estrelas/progressão ao voltar, e o pontinho de troféu
       // caso a vitória tenha desbloqueado algum (GameScreen já persistiu,
       // só falta esse balão saber).
@@ -271,6 +333,8 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
                         stars: Map.of(_stars),
                         checkpoints: Set.of(_checkpoints),
                         unlockAll: debugUnlockAllLevels,
+                        revealLevel: _revealLevel,
+                        revealT: _revealT,
                       ),
                     ),
                   ),
@@ -284,9 +348,11 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
               top: 14,
               child: _FloatingBalloons(
                 musicOn: _musicOn,
+                glyphsOn: _glyphsOn,
                 hasUnseenTrophies: _hasUnseenTrophies,
                 onBack: () => Navigator.of(context).pop(),
                 onMusic: _toggleMusic,
+                onGlyphs: _toggleColorGlyphs,
                 onTrophies: _openTrophies,
               ),
             ),
@@ -437,6 +503,10 @@ double cloudTopY(Size mapSize, Offset ropeEnd) {
   return ropeEnd.dy - 0.862 * cloudHeight;
 }
 
+/// Fração da revelação (`LevelMapPainter.revealT`) usada pra decoração da
+/// fase vencida; o resto desenha o anel da nova fase atual.
+const double _kRevealSplit = 0.45;
+
 class LevelMapPainter extends CustomPainter {
   /// Fases concluídas em sequência (a atual é a seguinte).
   final int completedStreak;
@@ -458,6 +528,15 @@ class LevelMapPainter extends CustomPainter {
   /// Pinta todos os nós como desbloqueados (modo de teste em debug).
   final bool unlockAll;
 
+  /// Revelação do progresso (porte do ARCO, ver
+  /// `_LevelMapScreenState._animateReveal`): [revealLevel] é a fase
+  /// recém-vencida. Em [revealT] (linear, 0 a 1), os primeiros 45% fazem o
+  /// anel/estrelas de concluída dela aparecerem com fade e um leve "pop" de
+  /// escala; o restante desenha o anel da nova fase atual arco a arco.
+  /// `null` fora de uma transição.
+  final int? revealLevel;
+  final double revealT;
+
   LevelMapPainter({
     required this.completedStreak,
     required this.scroll,
@@ -465,6 +544,8 @@ class LevelMapPainter extends CustomPainter {
     this.stars = const {},
     this.checkpoints = const {},
     this.unlockAll = false,
+    this.revealLevel,
+    this.revealT = 1,
   }) : super(repaint: scroll);
 
   /// Mesma regra de liberação usada no hit-test da tela.
@@ -512,7 +593,11 @@ class LevelMapPainter extends CustomPainter {
       final level = i + 1;
       final p = nodes[i];
       if (!inView(p.dy)) continue;
-      final isCurrent = level == current;
+      // Durante uma revelação, o destaque da nova fase atual só aparece
+      // depois da fase vencida ganhar a decoração de concluída.
+      final isCurrent = level == current &&
+          (revealLevel == null || revealT > _kRevealSplit);
+      final revealed = level == revealLevel;
       final unlocked = _phaseUnlocked(level);
       final completed = (stars[level] ?? 0) > 0;
       final radius = isCurrent ? 29.0 : 24.0;
@@ -524,10 +609,32 @@ class LevelMapPainter extends CustomPainter {
         Paint()..color = unlocked ? Colors.white : const Color(0xFFF3EEE4),
       );
 
+      if (revealed) {
+        final f = (revealT / _kRevealSplit).clamp(0.0, 1.0);
+        canvas.saveLayer(
+          Rect.fromCircle(center: p, radius: radius * 3),
+          Paint()
+            ..color = Color.fromRGBO(0, 0, 0, Curves.easeInOut.transform(f)),
+        );
+        final scale = 1 + 0.18 * math.sin(math.pi * f);
+        canvas.translate(p.dx, p.dy);
+        canvas.scale(scale);
+        canvas.translate(-p.dx, -p.dy);
+      }
+
       if (isCurrent) {
         // Nó atual: anel de arcos segmentados nas cores das cadeias (o
         // mesmo motivo do logo da splash).
-        paintSegmentedRing(canvas, p, radius + 3, colors: chainColors);
+        paintSegmentedRing(
+          canvas,
+          p,
+          radius + 3,
+          colors: chainColors,
+          progress: revealLevel == null
+              ? 1
+              : ((revealT - _kRevealSplit) / (1 - _kRevealSplit))
+                  .clamp(0.0, 1.0),
+        );
       } else if (completed) {
         // Concluído: anel cheio numa cor das cadeias (cicla pelo índice).
         canvas.drawCircle(
@@ -572,6 +679,7 @@ class LevelMapPainter extends CustomPainter {
       if (completed) {
         _paintStars(canvas, p, stars[level] ?? 0, radius + 4);
       }
+      if (revealed) canvas.restore();
     }
 
     _paintEndCloud(
@@ -834,6 +942,8 @@ class LevelMapPainter extends CustomPainter {
       old.completedStreak != completedStreak ||
       old.horizonLevels != horizonLevels ||
       old.unlockAll != unlockAll ||
+      old.revealLevel != revealLevel ||
+      old.revealT != revealT ||
       !setEquals(old.checkpoints, checkpoints) ||
       !mapEquals(old.stars, stars);
 }
@@ -913,16 +1023,20 @@ class _CheckpointDialogState extends State<_CheckpointDialog> {
 /// ARCO, sem o botão de survival — não existe modo survival no Arc Chain).
 class _FloatingBalloons extends StatelessWidget {
   final bool musicOn;
+  final bool glyphsOn;
   final bool hasUnseenTrophies;
   final VoidCallback onBack;
   final VoidCallback onMusic;
+  final VoidCallback onGlyphs;
   final VoidCallback onTrophies;
 
   const _FloatingBalloons({
     required this.musicOn,
+    required this.glyphsOn,
     required this.hasUnseenTrophies,
     required this.onBack,
     required this.onMusic,
+    required this.onGlyphs,
     required this.onTrophies,
   });
 
@@ -944,10 +1058,26 @@ class _FloatingBalloons extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         MapBalloonButton(
+          iconBuilder: (color) =>
+              ColorGlyphIcon(enabled: glyphsOn, color: color, size: 24),
+          tooltip: glyphsOn
+              ? context.l10n.colorGlyphsOff
+              : context.l10n.colorGlyphsOn,
+          onTap: onGlyphs,
+          active: glyphsOn,
+        ),
+        const SizedBox(height: 14),
+        MapBalloonButton(
           icon: Icons.emoji_events_rounded,
           tooltip: context.l10n.trophies,
           onTap: onTrophies,
           showDot: hasUnseenTrophies,
+        ),
+        const SizedBox(height: 14),
+        MapBalloonButton(
+          icon: Icons.question_mark_rounded,
+          tooltip: context.l10n.help,
+          onTap: () => showTutorialHelp(context),
         ),
       ],
     );

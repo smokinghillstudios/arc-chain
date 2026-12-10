@@ -5,8 +5,9 @@ import '../theme.dart';
 import '../widgets/trophy_icons.dart';
 
 /// Popup de celebração ao desbloquear 1+ troféus — o símbolo dourado da
-/// categoria de cada um ([trophyCategoryGlyph]), sem palavras (mesmo
-/// estilo do diálogo de vitória). Se [ids] tiver mais de um troféu, mostra
+/// categoria de cada um ([trophyCategoryGlyph]) num círculo dourado, com o
+/// marco conquistado embaixo (`30/30`, mesmo estilo do azulejo da sala de
+/// troféus), sem palavras (mesmo estilo do diálogo de vitória). Se [ids] tiver mais de um troféu, mostra
 /// em fila: toque avança pro próximo, último toque fecha.
 Future<void> showTrophyUnlockedDialog(
   BuildContext context, {
@@ -51,7 +52,11 @@ class _TrophyUnlockedDialogState extends State<_TrophyUnlockedDialog> {
         clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(40, 40, 40, 36),
-          child: _TrophyBurst(key: ValueKey(_index), category: def.category),
+          child: _TrophyBurst(
+            key: ValueKey(_index),
+            category: def.category,
+            threshold: def.threshold,
+          ),
         ),
       ),
     );
@@ -62,7 +67,12 @@ class _TrophyUnlockedDialogState extends State<_TrophyUnlockedDialog> {
 /// com overshoot) — toca uma vez por troféu mostrado.
 class _TrophyBurst extends StatefulWidget {
   final TrophyCategory category;
-  const _TrophyBurst({super.key, required this.category});
+  final int threshold;
+  const _TrophyBurst({
+    super.key,
+    required this.category,
+    required this.threshold,
+  });
 
   @override
   State<_TrophyBurst> createState() => _TrophyBurstState();
@@ -95,22 +105,54 @@ class _TrophyBurstState extends State<_TrophyBurst>
         final t = Curves.elasticOut.transform(_c.value);
         return Transform.scale(
           scale: t,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: accentGold.withValues(alpha: 0.55 * t.clamp(0.0, 1.0)),
-                  blurRadius: 40,
-                  spreadRadius: 4,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 116,
+                height: 116,
+                decoration: BoxDecoration(
+                  color: accentGold.withValues(alpha: 0.16),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: accentGold, width: 3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: accentGold.withValues(
+                          alpha: 0.45 * t.clamp(0.0, 1.0)),
+                      blurRadius: 30,
+                      spreadRadius: 2,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: trophyCategoryGlyph(
-              widget.category,
-              size: 96,
-              color: accentGold,
-            ),
+                alignment: Alignment.center,
+                child: trophyCategoryGlyph(
+                  widget.category,
+                  size: 64,
+                  color: accentGold,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text.rich(
+                TextSpan(
+                  text: '${widget.threshold}',
+                  style: const TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
+                    color: ink,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: '/${widget.threshold}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        // >=4.5:1 sobre o fundo do diálogo (WCAG AA).
+                        color: Color(0xFF696969),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         );
       },

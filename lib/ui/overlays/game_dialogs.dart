@@ -7,7 +7,9 @@ import '../../ads/ads_service.dart';
 import '../../core/engine.dart' show chainColors;
 import '../theme.dart';
 import '../widgets/audio_toggle_button.dart';
+import '../widgets/color_glyph.dart';
 import '../widgets/hex_badge.dart';
+import 'trophy_dialog.dart';
 import '../../l10n/l10n.dart';
 
 /// Segundos do anúncio simulado (fallback quando o vídeo não carrega).
@@ -34,24 +36,70 @@ enum VictoryAction {
 /// Diálogo de vitória — cabeçalho verde com um visto, estrelas conquistadas
 /// acendendo em sequência com confete contínuo por trás (porte de
 /// `_VictoryDialog` do ARCO) e as ações repetir/voltar ao mapa.
+///
+/// [resolveTrophies] devolve os troféus desbloqueados por esta vitória: se
+/// houver algum, ele aparece logo depois que as estrelas acendem, e os
+/// botões só liberam depois de aceito (como no ARCO).
 Future<VictoryAction?> showVictoryDialog(
   BuildContext context, {
   required int stars,
+  Future<List<String>> Function()? resolveTrophies,
 }) {
   return showDialog<VictoryAction>(
     context: context,
     barrierDismissible: false,
     barrierColor: const Color(0xFF4A7FA5).withValues(alpha: 0.88),
-    builder: (_) => _VictoryDialog(stars: stars),
+    builder: (_) =>
+        _VictoryDialog(stars: stars, resolveTrophies: resolveTrophies),
   );
 }
 
-class _VictoryDialog extends StatelessWidget {
+class _VictoryDialog extends StatefulWidget {
   final int stars;
-  const _VictoryDialog({required this.stars});
+  final Future<List<String>> Function()? resolveTrophies;
+  const _VictoryDialog({required this.stars, this.resolveTrophies});
+
+  @override
+  State<_VictoryDialog> createState() => _VictoryDialogState();
+}
+
+class _VictoryDialogState extends State<_VictoryDialog> {
+  /// Botões bloqueados enquanto há troféu a mostrar (ou ainda não se sabe).
+  late bool _blocked = widget.resolveTrophies != null;
+  List<String>? _trophies;
+  bool _starsDone = false;
+  bool _trophiesShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.resolveTrophies?.call().then((ids) {
+      if (!mounted) return;
+      _trophies = ids;
+      if (ids.isEmpty) {
+        setState(() => _blocked = false);
+      } else {
+        _maybeShowTrophies();
+      }
+    });
+  }
+
+  void _onStarsDone() {
+    _starsDone = true;
+    _maybeShowTrophies();
+  }
+
+  Future<void> _maybeShowTrophies() async {
+    final ids = _trophies;
+    if (ids == null || ids.isEmpty || !_starsDone || _trophiesShown) return;
+    _trophiesShown = true;
+    await showTrophyUnlockedDialog(context, ids: ids);
+    if (mounted) setState(() => _blocked = false);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final stars = widget.stars;
     return Dialog(
       backgroundColor: const Color(0xFFFAFAF8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -81,27 +129,38 @@ class _VictoryDialog extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(height: 96, child: _VictoryStars(stars: stars)),
+                      SizedBox(
+                        height: 96,
+                        child: _VictoryStars(
+                            stars: stars, onComplete: _onStarsDone),
+                      ),
                       const SizedBox(height: 22),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _SettingsIconButton(
-                            size: kDialogButtonSize,
-                            icon: Icons.refresh,
-                            tooltip: context.l10n.playAgain,
-                            onTap: () => Navigator.of(context)
-                                .pop(VictoryAction.retry),
+                      IgnorePointer(
+                        ignoring: _blocked,
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 200),
+                          opacity: _blocked ? 0.35 : 1,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _SettingsIconButton(
+                                size: kDialogButtonSize,
+                                icon: Icons.refresh,
+                                tooltip: context.l10n.playAgain,
+                                onTap: () => Navigator.of(context)
+                                    .pop(VictoryAction.retry),
+                              ),
+                              const SizedBox(width: 18),
+                              _SettingsIconButton(
+                                size: kDialogButtonSize,
+                                icon: Icons.grid_view,
+                                tooltip: context.l10n.backToLevels,
+                                onTap: () => Navigator.of(context)
+                                    .pop(VictoryAction.menu),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 18),
-                          _SettingsIconButton(
-                            size: kDialogButtonSize,
-                            icon: Icons.grid_view,
-                            tooltip: context.l10n.backToLevels,
-                            onTap: () => Navigator.of(context)
-                                .pop(VictoryAction.menu),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
@@ -119,7 +178,8 @@ class _VictoryDialog extends StatelessWidget {
 /// única vez ao abrir o diálogo e fica parada acesa.
 class _VictoryStars extends StatefulWidget {
   final int stars;
-  const _VictoryStars({required this.stars});
+  final VoidCallback? onComplete;
+  const _VictoryStars({required this.stars, this.onComplete});
 
   @override
   State<_VictoryStars> createState() => _VictoryStarsState();
@@ -135,7 +195,11 @@ class _VictoryStarsState extends State<_VictoryStars>
     _c = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2800),
-    )..forward();
+    )
+      ..addStatusListener((s) {
+        if (s == AnimationStatus.completed) widget.onComplete?.call();
+      })
+      ..forward();
   }
 
   @override
@@ -601,12 +665,15 @@ Future<SettingsAction?> showSettingsDialog(
   required bool musicEnabled,
   required ValueChanged<bool> onToggleSound,
   required ValueChanged<bool> onToggleMusic,
+  required bool colorGlyphsEnabled,
+  required ValueChanged<bool> onToggleColorGlyphs,
 }) {
   return showDialog<SettingsAction>(
     context: context,
     builder: (context) {
       var sound = soundEnabled;
       var music = musicEnabled;
+      var glyphs = colorGlyphsEnabled;
       return StatefulBuilder(
         builder: (context, setState) => Dialog(
           backgroundColor: const Color(0xFFF7F3EC),
@@ -650,6 +717,18 @@ Future<SettingsAction?> showSettingsDialog(
                             onTap: () {
                               setState(() => music = !music);
                               onToggleMusic(music);
+                            },
+                          ),
+                          const SizedBox(width: 14),
+                          _ColorGlyphToggleButton(
+                            size: kDialogButtonSize,
+                            enabled: glyphs,
+                            tooltip: glyphs
+                                ? context.l10n.colorGlyphsOff
+                                : context.l10n.colorGlyphsOn,
+                            onTap: () {
+                              setState(() => glyphs = !glyphs);
+                              onToggleColorGlyphs(glyphs);
                             },
                           ),
                         ],
@@ -752,6 +831,48 @@ class _IconGroupDivider extends StatelessWidget {
         height: 1,
         thickness: 1,
         color: ink.withValues(alpha: 0.12),
+      ),
+    );
+  }
+}
+
+/// Liga/desliga dos símbolos de cor — mesmo formato do [AudioToggleButton],
+/// com o ícone desenhado à mão ([ColorGlyphIcon]).
+class _ColorGlyphToggleButton extends StatelessWidget {
+  final bool enabled;
+  final String tooltip;
+  final VoidCallback onTap;
+  final double size;
+
+  const _ColorGlyphToggleButton({
+    required this.enabled,
+    required this.tooltip,
+    required this.onTap,
+    required this.size,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: enabled ? headerDark : btnBg,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Center(
+              child: ColorGlyphIcon(
+                enabled: enabled,
+                size: size * 0.5,
+                color: enabled ? Colors.white : ink.withValues(alpha: 0.55),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -68,4 +68,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cancel => 'Cancelar';
+
+  @override
+  String get colorGlyphsOn => 'Mostrar símbolos de color';
+
+  @override
+  String get colorGlyphsOff => 'Ocultar símbolos de color';
+
+  @override
+  String get help => 'Ayuda';
+
+  @override
+  String get helpTitle => 'AYUDA';
+
+  @override
+  String get next => 'Siguiente';
+
+  @override
+  String get cardBasicsTitle => 'Cómo jugar';
+
+  @override
+  String get cardBasicsText =>
+      'Toca las piezas para girar los arcos y llevar cada color de su flecha a su asterisco.';
+
+  @override
+  String get cardStartTitle => 'Gira la flecha';
+
+  @override
+  String get cardStartText =>
+      'Toca la flecha para cambiar la dirección en que sale el color.';
+
+  @override
+  String get cardWrapTitle => 'Los bordes se conectan';
+
+  @override
+  String get cardWrapText =>
+      'Lo que sale por un lado del tablero entra por el lado opuesto.';
+
+  @override
+  String get cardMeetTitle => 'Un color por arco';
+
+  @override
+  String get cardMeetText =>
+      'Dos colores no pueden compartir un arco: cuando se encuentran, se detienen ahí.';
 }

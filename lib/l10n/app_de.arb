@@ -19,5 +19,18 @@
   "resetMessage": "Deine Level, Sterne, Trophäen und Einstellungen werden gelöscht. Das kann nicht rückgängig gemacht werden.",
   "resetConfirm": "Löschen",
   "resetDone": "Fortschritt gelöscht",
-  "cancel": "Abbrechen"
+  "cancel": "Abbrechen",
+  "colorGlyphsOn": "Farbsymbole anzeigen",
+  "colorGlyphsOff": "Farbsymbole ausblenden",
+  "help": "Hilfe",
+  "helpTitle": "HILFE",
+  "next": "Weiter",
+  "cardBasicsTitle": "So wird gespielt",
+  "cardBasicsText": "Tippe auf die Felder, um die Bögen zu drehen, und führe jede Farbe vom Pfeil zum Sternchen.",
+  "cardStartTitle": "Pfeil drehen",
+  "cardStartText": "Tippe auf den Pfeil, um die Richtung zu ändern, in die die Farbe startet.",
+  "cardWrapTitle": "Ränder sind verbunden",
+  "cardWrapText": "Was das Brett auf einer Seite verlässt, kommt auf der gegenüberliegenden Seite wieder herein.",
+  "cardMeetTitle": "Eine Farbe pro Bogen",
+  "cardMeetText": "Zwei Farben teilen sich keinen Bogen: Wenn sie sich treffen, bleiben sie dort stehen."
 }

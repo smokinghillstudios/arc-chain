@@ -68,4 +68,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get colorGlyphsOn => 'Show color symbols';
+
+  @override
+  String get colorGlyphsOff => 'Hide color symbols';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get helpTitle => 'HELP';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get cardBasicsTitle => 'How to play';
+
+  @override
+  String get cardBasicsText =>
+      'Tap the tiles to flip their arcs and lead each color from its arrow to its asterisk.';
+
+  @override
+  String get cardStartTitle => 'Turn the arrow';
+
+  @override
+  String get cardStartText =>
+      'Tap the arrow to change the direction the color leaves in.';
+
+  @override
+  String get cardWrapTitle => 'Edges connect';
+
+  @override
+  String get cardWrapText =>
+      'Whatever leaves one side of the board comes back in on the opposite side.';
+
+  @override
+  String get cardMeetTitle => 'One color per arc';
+
+  @override
+  String get cardMeetText =>
+      'Two colors can\'t share an arc: when they meet, they stop right there.';
 }

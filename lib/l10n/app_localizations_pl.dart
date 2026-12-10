@@ -68,4 +68,47 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get cancel => 'Anuluj';
+
+  @override
+  String get colorGlyphsOn => 'Pokaż symbole kolorów';
+
+  @override
+  String get colorGlyphsOff => 'Ukryj symbole kolorów';
+
+  @override
+  String get help => 'Pomoc';
+
+  @override
+  String get helpTitle => 'POMOC';
+
+  @override
+  String get next => 'Dalej';
+
+  @override
+  String get cardBasicsTitle => 'Jak grać';
+
+  @override
+  String get cardBasicsText =>
+      'Dotykaj płytek, aby obracać łuki i doprowadzić każdy kolor od strzałki do gwiazdki.';
+
+  @override
+  String get cardStartTitle => 'Obróć strzałkę';
+
+  @override
+  String get cardStartText =>
+      'Dotknij strzałki, aby zmienić kierunek, w którym wychodzi kolor.';
+
+  @override
+  String get cardWrapTitle => 'Krawędzie się łączą';
+
+  @override
+  String get cardWrapText =>
+      'To, co wyjdzie z jednej strony planszy, wraca po przeciwnej stronie.';
+
+  @override
+  String get cardMeetTitle => 'Jeden kolor na łuk';
+
+  @override
+  String get cardMeetText =>
+      'Dwa kolory nie dzielą jednego łuku: gdy się spotkają, zatrzymują się w tym miejscu.';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:arc_chain/core/engine.dart';
+import 'package:arc_chain/ui/tutorial/tutorial_cards.dart';
 
 /// Ver o teste "fases 1–300 continuam exatamente as mesmas".
 const _kLevelsFingerprint = 1270277138;
@@ -76,6 +77,47 @@ void main() {
       }
     }
     expect(hash, _kLevelsFingerprint);
+  });
+
+  test('seguir as dicas leva cada cadeia ao próprio fim', () {
+    for (final id in [1, 7, 23, 60, 120]) {
+      final board = GameBoard.generate(levelForId(id));
+      for (var i = 0; i < board.chains.length; i++) {
+        var steps = 0;
+        while (true) {
+          final tap = board.hintTapForChain(i);
+          if (tap == null) break;
+          final ch = board.chains[i];
+          if (tap == ch.start) {
+            ch.startDir = (ch.startDir + 1) % 4;
+          } else {
+            final t = board.grid[tap.r][tap.c];
+            expect(t == 'A' || t == 'B', isTrue,
+                reason: 'dica só toca células giráveis');
+            board.grid[tap.r][tap.c] = t == 'A' ? 'B' : 'A';
+          }
+          steps++;
+          expect(steps, lessThan(60), reason: 'fase $id, cadeia $i');
+        }
+      }
+    }
+  });
+
+  test('cenas do tutorial: falham antes do toque e conectam depois', () {
+    for (final def in kTutorialCards) {
+      final scene = TutorialScene(def);
+      final before = resolveChains(scene.before);
+      final after = resolveChains(scene.after);
+      if (def.tap == null) {
+        expect(before.every((r) => r.success), isTrue, reason: def.id);
+      } else {
+        expect(before.every((r) => r.success), isFalse, reason: def.id);
+        expect(after.every((r) => r.success), isTrue, reason: def.id);
+      }
+      // O fim da cena mostra tudo aceso e conectado.
+      final (board, _) = scene.stateAt(scene.duration - 0.01);
+      expect(board.chains.every((c) => c.success), isTrue, reason: def.id);
+    }
   });
 
   test('exits dos arcos batem com a tabela de pares', () {

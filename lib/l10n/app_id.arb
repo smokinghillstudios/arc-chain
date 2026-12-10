@@ -19,5 +19,18 @@
   "resetMessage": "Level, bintang, trofi, dan pengaturanmu akan dihapus. Ini tidak bisa dibatalkan.",
   "resetConfirm": "Hapus",
   "resetDone": "Progres dihapus",
-  "cancel": "Batal"
+  "cancel": "Batal",
+  "colorGlyphsOn": "Tampilkan simbol warna",
+  "colorGlyphsOff": "Sembunyikan simbol warna",
+  "help": "Bantuan",
+  "helpTitle": "BANTUAN",
+  "next": "Berikutnya",
+  "cardBasicsTitle": "Cara bermain",
+  "cardBasicsText": "Ketuk kepingan untuk memutar busur dan bawa setiap warna dari panah ke tanda bintangnya.",
+  "cardStartTitle": "Putar panah",
+  "cardStartText": "Ketuk panah untuk mengubah arah keluarnya warna.",
+  "cardWrapTitle": "Tepi saling terhubung",
+  "cardWrapText": "Yang keluar dari satu sisi papan masuk lagi dari sisi seberangnya.",
+  "cardMeetTitle": "Satu warna per busur",
+  "cardMeetText": "Dua warna tidak bisa berbagi busur: saat bertemu, keduanya berhenti di situ."
 }

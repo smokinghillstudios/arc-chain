@@ -19,5 +19,18 @@
   "resetMessage": "Vos niveaux, étoiles, trophées et paramètres seront effacés. Cette action est irréversible.",
   "resetConfirm": "Effacer",
   "resetDone": "Progression effacée",
-  "cancel": "Annuler"
+  "cancel": "Annuler",
+  "colorGlyphsOn": "Afficher les symboles de couleur",
+  "colorGlyphsOff": "Masquer les symboles de couleur",
+  "help": "Aide",
+  "helpTitle": "AIDE",
+  "next": "Suivant",
+  "cardBasicsTitle": "Comment jouer",
+  "cardBasicsText": "Touchez les pièces pour tourner les arcs et mener chaque couleur de sa flèche à son astérisque.",
+  "cardStartTitle": "Tournez la flèche",
+  "cardStartText": "Touchez la flèche pour changer la direction de départ de la couleur.",
+  "cardWrapTitle": "Les bords se rejoignent",
+  "cardWrapText": "Ce qui sort d'un côté du plateau rentre par le côté opposé.",
+  "cardMeetTitle": "Une couleur par arc",
+  "cardMeetText": "Deux couleurs ne partagent pas un arc : quand elles se rencontrent, elles s'arrêtent là."
 }

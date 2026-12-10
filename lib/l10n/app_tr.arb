@@ -19,5 +19,18 @@
   "resetMessage": "Bölümlerin, yıldızların, kupaların ve ayarların silinecek. Bu işlem geri alınamaz.",
   "resetConfirm": "Sil",
   "resetDone": "İlerleme silindi",
-  "cancel": "İptal"
+  "cancel": "İptal",
+  "colorGlyphsOn": "Renk sembollerini göster",
+  "colorGlyphsOff": "Renk sembollerini gizle",
+  "help": "Yardım",
+  "helpTitle": "YARDIM",
+  "next": "İleri",
+  "cardBasicsTitle": "Nasıl oynanır",
+  "cardBasicsText": "Yayları çevirmek için taşlara dokun ve her rengi okundan yıldızına ulaştır.",
+  "cardStartTitle": "Oku çevir",
+  "cardStartText": "Rengin çıktığı yönü değiştirmek için oka dokun.",
+  "cardWrapTitle": "Kenarlar birleşir",
+  "cardWrapText": "Tahtanın bir yanından çıkan karşı yandan geri girer.",
+  "cardMeetTitle": "Her yaya bir renk",
+  "cardMeetText": "İki renk aynı yayı paylaşamaz: karşılaştıklarında orada dururlar."
 }

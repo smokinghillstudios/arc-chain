@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/engine.dart';
+import '../widgets/color_glyph.dart';
 
 /// Tamanho de célula de referência (o canvas é escalado para o widget).
 const double kCell = 46;
@@ -104,10 +105,14 @@ class BoardPainter extends CustomPainter {
   final GameBoard board;
   final Map<String, List<ActiveArc>> highlighted;
 
+  /// Símbolo da cor no canto dos inícios/fins (acessibilidade).
+  final bool showGlyphs;
+
   BoardPainter({
     required this.board,
     required this.highlighted,
     required Listenable repaint,
+    this.showGlyphs = false,
   }) : super(repaint: repaint);
 
   @override
@@ -168,6 +173,17 @@ class BoardPainter extends CustomPainter {
           _drawEndMarker(canvas, px, py, endCh.color, lit: connected);
         } else if (startCh != null) {
           _drawDirArrow(canvas, px, py, startCh.startDir, startCh.color);
+        }
+        final marker = startCh ?? endCh;
+        if (marker != null) {
+          if (showGlyphs) {
+            paintColorGlyph(
+              canvas,
+              Offset(px + kCell * 0.24, py + kCell * 0.24),
+              kCell * 0.085,
+              board.chains.indexOf(marker),
+            );
+          }
         } else {
           _drawCellArcs(canvas, px, py, type, highlighted[key] ?? const []);
         }
@@ -188,7 +204,7 @@ class BoardPainter extends CustomPainter {
       final a = defs[i];
       // No máximo uma cadeia acende um traço por vez — encontros entre
       // cadeias diferentes as param antes de chegar aqui (ver
-      // `_GameScreenState._resolveChain`), então nunca há disputa de cor.
+      // `resolveChains` no engine), então nunca há disputa de cor.
       final matches = [for (final x in active) if (x.idx == i) x];
 
       final path = Path();

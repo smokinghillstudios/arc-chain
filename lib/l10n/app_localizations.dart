@@ -235,6 +235,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cancelar'**
   String get cancel;
+
+  /// Tooltip do botão de símbolos das cores (desligado agora).
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar símbolos das cores'**
+  String get colorGlyphsOn;
+
+  /// Tooltip do botão de símbolos das cores (ligado agora).
+  ///
+  /// In pt, this message translates to:
+  /// **'Esconder símbolos das cores'**
+  String get colorGlyphsOff;
+
+  /// Tooltip do balão de ajuda (?) no mapa.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuda'**
+  String get help;
+
+  /// Título da galeria de ajuda (caixa alta).
+  ///
+  /// In pt, this message translates to:
+  /// **'AJUDA'**
+  String get helpTitle;
+
+  /// Rótulo embaixo da seta de avançar dos cards do tutorial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo'**
+  String get next;
+
+  /// Card do tutorial: como jogar (título).
+  ///
+  /// In pt, this message translates to:
+  /// **'Como jogar'**
+  String get cardBasicsTitle;
+
+  /// Card do tutorial: tocar nas peças leva a cor da seta ao asterisco.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque nas peças para girar os arcos e levar cada cor da seta até o asterisco.'**
+  String get cardBasicsText;
+
+  /// Card do tutorial: girar a seta de início (título).
+  ///
+  /// In pt, this message translates to:
+  /// **'Gire a seta'**
+  String get cardStartTitle;
+
+  /// Card do tutorial: tocar na seta muda a direção da cor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque na seta para mudar a direção em que a cor sai.'**
+  String get cardStartText;
+
+  /// Card do tutorial: bordas conectadas (título).
+  ///
+  /// In pt, this message translates to:
+  /// **'As bordas se ligam'**
+  String get cardWrapTitle;
+
+  /// Card do tutorial: o que sai por um lado entra pelo oposto.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que sai por um lado do tabuleiro entra pelo lado oposto.'**
+  String get cardWrapText;
+
+  /// Card do tutorial: uma cor por arco (título).
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma cor por arco'**
+  String get cardMeetTitle;
+
+  /// Card do tutorial: cores que se encontram param ali.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duas cores não passam pelo mesmo arco: quando se encontram, param ali.'**
+  String get cardMeetText;
 }
 
 class _AppLocalizationsDelegate
