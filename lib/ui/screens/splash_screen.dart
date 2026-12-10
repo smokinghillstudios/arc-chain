@@ -46,6 +46,11 @@ class _SplashScreenState extends State<SplashScreen> {
                   'assets/icon/icon.png',
                   width: 176,
                   height: 176,
+                  // O PNG é 1024×1024 (~4 MB decodificado); decodifica só
+                  // no tamanho exibido — a splash fica na pilha por baixo do
+                  // mapa o jogo todo.
+                  cacheWidth:
+                      (176 * MediaQuery.devicePixelRatioOf(context)).round(),
                   fit: BoxFit.cover,
                 ),
               ),

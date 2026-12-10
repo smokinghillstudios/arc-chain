@@ -29,19 +29,7 @@ class HudTop extends StatelessWidget {
           SizedBox(
             width: 68 * scale,
             child: _HudCard(
-              child: Center(
-                child: Text(
-                  '$remaining',
-                  style: TextStyle(
-                    fontSize: 29,
-                    fontWeight: FontWeight.w900,
-                    height: 1,
-                    color: low
-                        ? const Color(0xFFFF8C42)
-                        : const Color(0xFF536F84),
-                  ),
-                ),
-              ),
+              child: Center(child: _TapsCount(remaining: remaining, low: low)),
             ),
           ),
           const SizedBox(width: 10),
@@ -89,6 +77,82 @@ class HudTop extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Número de toques restantes — dá um "tique" (escala + flash dourado)
+/// toda vez que [remaining] SOBE, usado quando os toques do vídeo premiado
+/// são concedidos um de cada vez (ver `GameScreen._grantExtraTapsAnimated`).
+class _TapsCount extends StatefulWidget {
+  final int remaining;
+  final bool low;
+  const _TapsCount({required this.remaining, required this.low});
+
+  @override
+  State<_TapsCount> createState() => _TapsCountState();
+}
+
+class _TapsCountState extends State<_TapsCount>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _scale;
+
+  static const _gold = Color(0xFFF1C40F);
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 300));
+    _scale = TweenSequence([
+      TweenSequenceItem(
+          tween: Tween(begin: 1.0, end: 1.28)
+              .chain(CurveTween(curve: Curves.easeOut)),
+          weight: 40),
+      TweenSequenceItem(
+          tween: Tween(begin: 1.28, end: 1.0)
+              .chain(CurveTween(curve: Curves.easeIn)),
+          weight: 60),
+    ]).animate(_ctrl);
+  }
+
+  @override
+  void didUpdateWidget(covariant _TapsCount old) {
+    super.didUpdateWidget(old);
+    if (widget.remaining > old.remaining) {
+      _ctrl.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final base =
+        widget.low ? const Color(0xFFFF8C42) : const Color(0xFF536F84);
+    final colorTween = TweenSequence([
+      TweenSequenceItem(tween: ColorTween(begin: base, end: _gold), weight: 40),
+      TweenSequenceItem(tween: ColorTween(begin: _gold, end: base), weight: 60),
+    ]);
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (context, child) => Transform.scale(
+        scale: _scale.value,
+        child: Text(
+          '${widget.remaining}',
+          style: TextStyle(
+            fontSize: 29,
+            fontWeight: FontWeight.w900,
+            height: 1,
+            color: colorTween.evaluate(_ctrl),
+          ),
+        ),
       ),
     );
   }

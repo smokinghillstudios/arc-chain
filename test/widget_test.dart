@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:arc_chain/core/engine.dart';
 
+/// Ver o teste "fases 1–300 continuam exatamente as mesmas".
+const _kLevelsFingerprint = 1270277138;
+
 void main() {
   test('todas as fases geram tabuleiro válido e determinístico', () {
     // Rampa original (1–100) inteira, mais uma amostra do modo infinito
@@ -31,6 +34,48 @@ void main() {
     expect(levelForId(101).rows, levelForId(141).rows);
     expect(levelForId(101).cols, levelForId(141).cols);
     expect(levelForId(106).rows, levelForId(146).rows);
+  });
+
+  test('cache de geração devolve cópias independentes', () {
+    final level = levelForId(37);
+    final a = GameBoard.generate(level);
+    final b = GameBoard.generate(level); // vem do cache
+    final original = a.grid[0][0];
+    a.grid[0][0] = original == 'A' ? 'B' : 'A';
+    a.chains.first.startDir = (a.chains.first.startDir + 1) % 4;
+    a.chains.first.success = true;
+    expect(b.grid[0][0], original);
+    expect(b.chains.first.success, isFalse);
+    final c = GameBoard.generate(level);
+    expect(c.grid, b.grid);
+    expect(c.chains.map((ch) => ch.startDir).toList(),
+        b.chains.map((ch) => ch.startDir).toList());
+  });
+
+  test('fases 1–300 continuam exatamente as mesmas', () {
+    // Impressão digital (FNV-1a) de cada tabuleiro gerado. Se este teste
+    // falhar depois de uma otimização, a otimização mudou fases que os
+    // jogadores já conhecem. Só atualize o valor se a mudança nas fases
+    // for intencional.
+    var hash = 0x811c9dc5;
+    void feed(String s) {
+      for (final u in s.codeUnits) {
+        hash = ((hash ^ u) * 0x01000193) & 0xFFFFFFFF;
+      }
+    }
+
+    for (var id = 1; id <= 300; id++) {
+      final b = GameBoard.generate(levelForId(id));
+      feed('$id ${b.rows}x${b.cols} ${b.minTaps} ${b.maxTaps} ');
+      for (final row in b.grid) {
+        feed(row.join());
+      }
+      for (final ch in b.chains) {
+        feed(' ${ch.start.key}>${ch.end.key} ${ch.startDir} '
+            '${ch.path.map((p) => p.key).join(';')}');
+      }
+    }
+    expect(hash, _kLevelsFingerprint);
   });
 
   test('exits dos arcos batem com a tabela de pares', () {

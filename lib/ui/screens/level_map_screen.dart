@@ -327,6 +327,86 @@ List<Offset> _allSlotPositions(Size size, int totalLevels) => [
         _slotPosition(size, s),
     ];
 
+/// Corda (Catmull-Rom) dos segmentos `[firstSeg, endSeg)` de [s] — o
+/// segmento i liga `s[i]` a `s[i + 1]`. Com o intervalo inteiro dá a corda
+/// completa; com um trecho, só a parte visível (mesmas curvas exatas).
+Path _ropePath(List<Offset> s, int firstSeg, int endSeg) {
+  final path = Path()..moveTo(s[firstSeg].dx, s[firstSeg].dy);
+  for (var i = firstSeg; i < endSeg; i++) {
+    final p0 = s[i == 0 ? 0 : i - 1];
+    final p1 = s[i];
+    final p2 = s[i + 1];
+    final p3 = s[math.min(i + 2, s.length - 1)];
+    final c1 = p1 + (p2 - p0) / 6;
+    final c2 = p2 - (p3 - p1) / 6;
+    path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
+  }
+  return path;
+}
+
+/// Geometria do mapa para um (tamanho, horizonte) — antes recalculada a
+/// cada quadro de rolagem, com custo crescendo junto com o progresso do
+/// jogador (a corda inteira medida a cada 7,5px). Agora calculada uma vez
+/// e reaproveitada até o horizonte crescer ou a largura mudar.
+class _MapGeometry {
+  final Size size;
+  final int horizonLevels;
+  final List<Offset> nodes;
+  final List<Offset> slots;
+  final List<Offset> checkpoints;
+
+  /// Slots da corda: todos os slots + o trecho extra sem nó da nuvem.
+  final List<Offset> ropeSlots;
+
+  /// Tranças da corda (pontas do tracinho + y do centro), em ordem ao longo
+  /// da corda — o y só decresce (a corda sobe sem voltar), o que permite
+  /// achar o trecho visível por busca binária.
+  final List<(Offset, Offset)> twists = [];
+  final List<double> twistY = [];
+
+  static const twistHalfW = 5.5;
+
+  _MapGeometry(this.size, this.horizonLevels)
+      : nodes = levelNodePositions(size, horizonLevels),
+        slots = _allSlotPositions(size, horizonLevels),
+        checkpoints = checkpointPositions(size, horizonLevels),
+        ropeSlots = [
+          ..._allSlotPositions(size, horizonLevels),
+          _slotPosition(size, totalSlotsFor(horizonLevels)),
+        ] {
+    final full = _ropePath(ropeSlots, 0, ropeSlots.length - 1);
+    for (final metric in full.computeMetrics()) {
+      for (var d = 4.0; d + 4 < metric.length; d += 7.5) {
+        final t = metric.getTangentForOffset(d);
+        if (t == null) continue;
+        final dir = t.vector;
+        final n = Offset(-dir.dy, dir.dx);
+        twists.add((
+          t.position + n * (twistHalfW - 1) - dir * 2.4,
+          t.position - n * (twistHalfW - 1) + dir * 2.4,
+        ));
+        twistY.add(t.position.dy);
+      }
+    }
+  }
+
+  static _MapGeometry? _cache;
+
+  static _MapGeometry of(Size size, int horizonLevels) {
+    final cached = _cache;
+    if (cached != null &&
+        cached.size == size &&
+        cached.horizonLevels == horizonLevels) {
+      return cached;
+    }
+    return _cache = _MapGeometry(size, horizonLevels);
+  }
+
+  /// Índice (fracionário) do slot na altura [y] — inverso do y de
+  /// `_slotPosition`.
+  double slotAt(double y) => (size.height - 110 - y) / 78.0;
+}
+
 /// Y do topo do retângulo branco da nuvem de fim de trilha — mesma conta
 /// usada por [LevelMapPainter._paintEndCloud] e por
 /// `_LevelMapScreenState._minScrollOffset` (que trava a rolagem ali),
@@ -394,9 +474,9 @@ class LevelMapPainter extends CustomPainter {
     final visibleBottom = viewTop + viewHeight + margin;
     bool inView(double y) => y >= visibleTop && y <= visibleBottom;
 
-    final nodes = levelNodePositions(size, horizonLevels);
-    final slots = _allSlotPositions(size, horizonLevels);
-    _paintHexBackground(canvas, size, slots, visibleTop, visibleBottom);
+    final geo = _MapGeometry.of(size, horizonLevels);
+    final nodes = geo.nodes;
+    _paintHexBackground(canvas, size, geo, visibleTop, visibleBottom);
 
     final current = (completedStreak + 1).clamp(1, horizonLevels);
 
@@ -404,22 +484,11 @@ class LevelMapPainter extends CustomPainter {
     // além da última fase, num slot sem nó nenhum — é ali, livre de
     // qualquer fase real, que a nuvem de fim de conteúdo fica (ver
     // _paintEndCloud); a última fase nunca fica coberta por ela.
-    // Spline Catmull-Rom: a tangente é contínua ao atravessar cada nó — a
-    // corda flui em curvas suaves.
-    final ropeSlots = [...slots, _slotPosition(size, totalSlotsFor(horizonLevels))];
-    final path = Path()..moveTo(ropeSlots[0].dx, ropeSlots[0].dy);
-    for (var i = 0; i < ropeSlots.length - 1; i++) {
-      final p0 = ropeSlots[i == 0 ? 0 : i - 1];
-      final p1 = ropeSlots[i];
-      final p2 = ropeSlots[i + 1];
-      final p3 = ropeSlots[math.min(i + 2, ropeSlots.length - 1)];
-      final c1 = p1 + (p2 - p0) / 6;
-      final c2 = p2 - (p3 - p1) / 6;
-      path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
-    }
-    _paintRope(canvas, path, visibleTop, visibleBottom);
+    // Spline Catmull-Rom (ver [_ropePath]): a tangente é contínua ao
+    // atravessar cada nó — a corda flui em curvas suaves.
+    _paintRope(canvas, geo, visibleTop, visibleBottom);
 
-    _paintCheckpoints(canvas, size, visibleTop, visibleBottom);
+    _paintCheckpoints(canvas, geo, visibleTop, visibleBottom);
 
     for (var i = 0; i < nodes.length; i++) {
       final level = i + 1;
@@ -487,16 +556,23 @@ class LevelMapPainter extends CustomPainter {
       }
     }
 
-    _paintEndCloud(canvas, size, ropeSlots.last);
+    _paintEndCloud(
+        canvas, size, geo.ropeSlots.last, visibleTop, visibleBottom);
   }
 
   /// Nuvem de fim de trilha: cobre o topo do mapa acima do trecho extra de
   /// corda depois da última fase (ver `ropeSlots` em [paint]) — nunca
   /// sobrepõe a última fase, só o pedaço de corda sem nenhum nó além dela.
-  void _paintEndCloud(Canvas canvas, Size size, Offset ropeEnd) {
+  void _paintEndCloud(Canvas canvas, Size size, Offset ropeEnd,
+      double visibleTop, double visibleBottom) {
     final cloudWidth = size.width + 40;
     final cloudHeight = cloudWidth * (400 / 500);
     final cloudTop = cloudTopY(size, ropeEnd);
+    // Fora da janela visível (o caso comum, longe do topo): nada a pintar.
+    // As camadas recortadas chegam a ~1,13× a altura da figura; 1,2× de folga.
+    if (cloudTop > visibleBottom || cloudTop + cloudHeight * 1.2 < visibleTop) {
+      return;
+    }
 
     canvas.save();
     canvas.translate(-20, cloudTop);
@@ -620,9 +696,9 @@ class LevelMapPainter extends CustomPainter {
 
   /// Paradas de vídeo na corda: hexágono do tamanho do círculo das fases —
   /// VERMELHO com ▶ enquanto pendente, VERDE com ✓ depois de assistida.
-  void _paintCheckpoints(
-      Canvas canvas, Size size, double visibleTop, double visibleBottom) {
-    final cps = checkpointPositions(size, horizonLevels);
+  void _paintCheckpoints(Canvas canvas, _MapGeometry geo, double visibleTop,
+      double visibleBottom) {
+    final cps = geo.checkpoints;
     for (var k = 1; k <= cps.length; k++) {
       final p = cps[k - 1];
       if (p.dy < visibleTop || p.dy > visibleBottom) continue;
@@ -642,13 +718,13 @@ class LevelMapPainter extends CustomPainter {
     }
   }
 
-  /// Corda de cânhamo: fio com contorno + tranças diagonais curtas. O fio
-  /// em si é um único `drawPath` (barato mesmo sendo comprido); só as
-  /// tranças (uma linha a cada ~7,5px) são cortadas pela janela visível,
-  /// já que são centenas ao longo do mapa inteiro.
-  void _paintRope(
-      Canvas canvas, Path path, double visibleTop, double visibleBottom) {
-    const halfW = 5.5;
+  /// Corda de cânhamo: fio com contorno + tranças diagonais curtas. Só o
+  /// trecho visível é montado e desenhado — o fio inteiro chega a dezenas
+  /// de milhares de px conforme a trilha cresce, e traçar o contorno dele
+  /// todo a cada quadro de rolagem era um custo que crescia com o progresso.
+  void _paintRope(Canvas canvas, _MapGeometry geo, double visibleTop,
+      double visibleBottom) {
+    const halfW = _MapGeometry.twistHalfW;
 
     final outline = Paint()
       ..style = PaintingStyle.stroke
@@ -662,28 +738,36 @@ class LevelMapPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..color = const Color(0xFFD3B183);
-    canvas.drawPath(path, outline);
-    canvas.drawPath(path, base);
+    // Segmentos visíveis + 1 de folga de cada lado: as pontas arredondadas
+    // do trecho caem fora da janela (que já tem margem própria), então o
+    // resultado na tela é idêntico ao de traçar a corda inteira.
+    final segCount = geo.ropeSlots.length - 1;
+    final firstSeg = (geo.slotAt(visibleBottom).floor() - 1).clamp(0, segCount);
+    final endSeg = (geo.slotAt(visibleTop).ceil() + 1).clamp(0, segCount);
+    if (endSeg > firstSeg) {
+      final path = _ropePath(geo.ropeSlots, firstSeg, endSeg);
+      canvas.drawPath(path, outline);
+      canvas.drawPath(path, base);
+    }
 
     final twist = Paint()
       ..strokeWidth = 2.4
       ..strokeCap = StrokeCap.round
       ..color = const Color(0xFFA98A5F).withValues(alpha: 0.85);
-    for (final metric in path.computeMetrics()) {
-      for (var d = 4.0; d + 4 < metric.length; d += 7.5) {
-        final t = metric.getTangentForOffset(d);
-        if (t == null) continue;
-        if (t.position.dy < visibleTop || t.position.dy > visibleBottom) {
-          continue;
-        }
-        final dir = t.vector;
-        final n = Offset(-dir.dy, dir.dx);
-        canvas.drawLine(
-          t.position + n * (halfW - 1) - dir * 2.4,
-          t.position - n * (halfW - 1) + dir * 2.4,
-          twist,
-        );
+    // Primeira trança com y <= visibleBottom (y decresce ao longo da corda).
+    final ys = geo.twistY;
+    var lo = 0, hi = ys.length;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      if (ys[mid] > visibleBottom) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
       }
+    }
+    for (var i = lo; i < ys.length && ys[i] >= visibleTop; i++) {
+      final (a, b) = geo.twists[i];
+      canvas.drawLine(a, b, twist);
     }
   }
 
@@ -692,7 +776,7 @@ class LevelMapPainter extends CustomPainter {
   /// de hexágonos dentro da janela visível — o mapa inteiro tem milhares
   /// de pixels de altura, então desenhar tudo sempre é o maior custo da
   /// tela de seleção de fases.
-  void _paintHexBackground(Canvas canvas, Size size, List<Offset> nodes,
+  void _paintHexBackground(Canvas canvas, Size size, _MapGeometry geo,
       double visibleTop, double visibleBottom) {
     const s = 34.0;
     const rowHeight = s * 1.5;
@@ -710,13 +794,23 @@ class LevelMapPainter extends CustomPainter {
         final h = (row * 37 + col * 19) % 100;
         final isGrass = h >= 52;
         canvas.drawPath(_hexPath(center, s - 2.5), isGrass ? grass : plain);
-        if (h >= 84) {
-          final nearNode =
-              nodes.any((n) => (n - center).distanceSquared < 72 * 72);
-          if (!nearNode) _paintTrees(canvas, center, h);
+        if (h >= 84 && !_nearAnySlot(geo, center)) {
+          _paintTrees(canvas, center, h);
         }
       }
     }
+  }
+
+  /// Algum slot (nó/parada) a menos de 72px de [p]? Só os slots a menos de
+  /// 72px na vertical podem estar — no máximo uns 3, em vez de varrer a
+  /// trilha inteira para cada árvore.
+  bool _nearAnySlot(_MapGeometry geo, Offset p) {
+    final from = math.max(0, geo.slotAt(p.dy + 72).floor());
+    final to = math.min(geo.slots.length - 1, geo.slotAt(p.dy - 72).ceil());
+    for (var s = from; s <= to; s++) {
+      if ((geo.slots[s] - p).distanceSquared < 72 * 72) return true;
+    }
+    return false;
   }
 
   /// Árvores flat: copa redonda + tronco, 1 ou 2 por hexágono.

@@ -8,7 +8,6 @@ import '../../core/engine.dart';
 const double kCell = 46;
 
 const colorArc = Color(0xFF3A5F7A);
-final colorArcDim = colorArc.withAlpha(0x55);
 
 class ActiveArc {
   final int idx;
@@ -70,15 +69,44 @@ Map<String, List<_ArcDef>> _arcDefs(double s) {
   };
 }
 
+/// Geometria dos arcos — constante (kCell é fixo), calculada uma vez só em
+/// vez de por célula a cada quadro.
+final Map<String, List<_ArcDef>> _kArcDefs = _arcDefs(kCell);
+
+/// Ladrilho de fundo das células comuns, em coordenadas locais da célula
+/// (desenhado com `translate`) — o gradiente vira um shader único,
+/// reaproveitado por todas as células, em vez de um novo por célula/quadro.
+final RRect _kTileRRect = RRect.fromRectAndRadius(
+    const Rect.fromLTWH(2, 2, kCell - 4, kCell - 4), const Radius.circular(9));
+final Paint _kRotatableTileFill = Paint()
+  ..shader = const LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFFFFDF8), Color(0xFFE7DFCE)],
+  ).createShader(_kTileRRect.outerRect);
+final Paint _kFixedTileFill = Paint()
+  ..shader = const LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFF0EBDF), Color(0xFFDBD2C0)],
+  ).createShader(_kTileRRect.outerRect);
+final Paint _kTileStroke = Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = 1
+  ..color = const Color(0xFF3A5F7A).withValues(alpha: 0.12);
+final Paint _kNeutralArc = Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = kCell * 0.14
+  ..strokeCap = StrokeCap.round
+  ..color = colorArc;
+
 class BoardPainter extends CustomPainter {
   final GameBoard board;
   final Map<String, List<ActiveArc>> highlighted;
-  final List<Particle> particles;
 
   BoardPainter({
     required this.board,
     required this.highlighted,
-    required this.particles,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
@@ -106,11 +134,10 @@ class BoardPainter extends CustomPainter {
         final endCh = endInfo[key];
         final connected = endCh?.success ?? false;
 
-        final rrect = RRect.fromRectAndRadius(
-            Rect.fromLTWH(px + 2, py + 2, kCell - 4, kCell - 4),
-            const Radius.circular(9));
-
         if (startCh != null || endCh != null) {
+          final rrect = RRect.fromRectAndRadius(
+              Rect.fromLTWH(px + 2, py + 2, kCell - 4, kCell - 4),
+              const Radius.circular(9));
           final baseColor = startCh?.color ?? endCh!.color;
           final fill = connected
               ? baseColor.withValues(alpha: 0.55)
@@ -129,21 +156,12 @@ class BoardPainter extends CustomPainter {
                       MaskFilter.blur(BlurStyle.normal, kCell * 0.08));
           }
         } else {
-          final grad = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: isRotatable
-                ? const [Color(0xFFFFFDF8), Color(0xFFE7DFCE)]
-                : const [Color(0xFFF0EBDF), Color(0xFFDBD2C0)],
-          );
-          canvas.drawRRect(
-              rrect, Paint()..shader = grad.createShader(rrect.outerRect));
-          canvas.drawRRect(
-              rrect,
-              Paint()
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1
-                ..color = const Color(0xFF3A5F7A).withValues(alpha: 0.12));
+          canvas.save();
+          canvas.translate(px, py);
+          canvas.drawRRect(_kTileRRect,
+              isRotatable ? _kRotatableTileFill : _kFixedTileFill);
+          canvas.drawRRect(_kTileRRect, _kTileStroke);
+          canvas.restore();
         }
 
         if (endCh != null) {
@@ -156,15 +174,6 @@ class BoardPainter extends CustomPainter {
       }
     }
 
-    for (final p in particles) {
-      canvas.drawCircle(
-          Offset(p.x, p.y),
-          p.size,
-          Paint()
-            ..color = p.color
-                .withValues(alpha: (p.life / p.maxLife).clamp(0.0, 1.0)));
-    }
-
     canvas.restore();
   }
 
@@ -172,52 +181,15 @@ class BoardPainter extends CustomPainter {
       Canvas canvas, double px, double py, String type, List<ActiveArc> active) {
     const s = kCell;
     final mid = s / 2;
-    final defs = _arcDefs(s)[type]!;
+    final defs = _kArcDefs[type]!;
     final drawOrder = type == 'D' ? [1, 0] : [0, 1];
-    final anyActive = active.isNotEmpty;
 
     for (final i in drawOrder) {
       final a = defs[i];
-      ActiveArc? activeArc;
-      for (final x in active) {
-        if (x.idx == i) {
-          activeArc = x;
-          break;
-        }
-      }
-
-      final passes = <Paint>[];
-      // Numa célula 'D' os dois traços (horizontal/vertical) são conexões
-      // independentes — uma cadeia acender um não deve "sujar" a cor do
-      // outro, então o traço parado sempre usa o estilo neutro normal,
-      // não o apagado (esse sim é só entre os 2 arcos de uma mesma
-      // orientação A/B, que competem pela mesma conexão).
-      if (!anyActive || (type == 'D' && activeArc == null)) {
-        passes.add(Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = s * 0.14
-          ..strokeCap = StrokeCap.round
-          ..color = colorArc);
-      } else if (activeArc != null) {
-        // brilho (equivalente ao shadowBlur do canvas)
-        passes.add(Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = s * 0.16
-          ..strokeCap = StrokeCap.round
-          ..color = activeArc.color
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.15));
-        passes.add(Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = s * 0.16
-          ..strokeCap = StrokeCap.round
-          ..color = activeArc.color);
-      } else {
-        passes.add(Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = s * 0.11
-          ..strokeCap = StrokeCap.round
-          ..color = colorArcDim);
-      }
+      // No máximo uma cadeia acende um traço por vez — encontros entre
+      // cadeias diferentes as param antes de chegar aqui (ver
+      // `_GameScreenState._resolveChain`), então nunca há disputa de cor.
+      final matches = [for (final x in active) if (x.idx == i) x];
 
       final path = Path();
       if (a.straight) {
@@ -233,8 +205,32 @@ class BoardPainter extends CustomPainter {
             a.sa,
             a.ea - a.sa);
       }
-      for (final paint in passes) {
-        canvas.drawPath(path, paint);
+
+      // Cada traço (idx) é a conexão de uma cadeia específica — os dois
+      // traços de uma célula (D ou A/B) são independentes entre si, então
+      // uma cadeia acender o seu nunca deve alterar a aparência do outro:
+      // sem match aqui, sempre o estilo neutro normal, igual a uma célula
+      // totalmente intocada.
+      if (matches.isEmpty) {
+        canvas.drawPath(path, _kNeutralArc);
+      } else {
+        final color = matches.first.color;
+        // brilho (equivalente ao shadowBlur do canvas)
+        canvas.drawPath(
+            path,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = s * 0.16
+              ..strokeCap = StrokeCap.round
+              ..color = color
+              ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.15));
+        canvas.drawPath(
+            path,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = s * 0.16
+              ..strokeCap = StrokeCap.round
+              ..color = color);
       }
     }
   }
@@ -292,4 +288,35 @@ class BoardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant BoardPainter oldDelegate) => true;
+}
+
+/// Confete por cima do tabuleiro, em camada própria (ver `GameScreen`) —
+/// mesmas coordenadas de referência do [BoardPainter] (escala por
+/// [kCell] × [cols]).
+class ParticlePainter extends CustomPainter {
+  final List<Particle> particles;
+  final int cols;
+
+  ParticlePainter({
+    required this.particles,
+    required this.cols,
+    required Listenable repaint,
+  }) : super(repaint: repaint);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (particles.isEmpty) return;
+    canvas.save();
+    canvas.scale(size.width / (cols * kCell));
+    final paint = Paint();
+    for (final p in particles) {
+      paint.color =
+          p.color.withValues(alpha: (p.life / p.maxLife).clamp(0.0, 1.0));
+      canvas.drawCircle(Offset(p.x, p.y), p.size, paint);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant ParticlePainter oldDelegate) => true;
 }

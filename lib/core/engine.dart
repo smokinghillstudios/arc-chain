@@ -36,11 +36,10 @@ const Map<String, List<List<int>>> arcPairs = {
 };
 
 int? getExit(String arcType, int entryEdge) {
-  final pairs = arcPairs[arcType]!;
-  final matches =
-      pairs.where((p) => p[0] == entryEdge || p[1] == entryEdge).toList();
-  if (matches.isEmpty) return null;
-  for (final p in matches) {
+  // Chamado em laços quentes (geração e resolução de cadeias) — percorre
+  // os pares direto, sem alocar listas intermediárias.
+  for (final p in arcPairs[arcType]!) {
+    if (p[0] != entryEdge && p[1] != entryEdge) continue;
     final exit = p[0] == entryEdge ? p[1] : p[0];
     if (exit != entryEdge) return exit;
   }
@@ -261,9 +260,23 @@ class GameBoard {
   /// Busca um caminho auto-evitante num grid toroidal (linhas e colunas
   /// podem ter tamanhos diferentes) do início ao fim, evitando células já
   /// usadas por outras cadeias (blocked).
+  /// Deltas (linha, coluna) dos 4 movimentos, na ordem canônica que
+  /// [_generatePath] embaralha a cada passo.
+  static const List<int> _moveDr = [-1, 1, 0, 0];
+  static const List<int> _moveDc = [0, 0, -1, 1];
+
   static List<Pos> _generatePath(
       Pos start, Pos end, int rows, int cols, Set<String> blocked) {
-    final visited = Set<String>.from(blocked);
+    // Visitados num vetor de bool indexado por célula (r * cols + c) em vez
+    // de um Set de chaves String — a DFS chega a dezenas de milhares de
+    // passos por fase. Mesma ordem de exploração e mesmo consumo do RNG de
+    // antes, então os tabuleiros gerados são idênticos.
+    final visited = List<bool>.filled(rows * cols, false);
+    for (final key in blocked) {
+      final sep = key.indexOf(',');
+      visited[int.parse(key.substring(0, sep)) * cols +
+          int.parse(key.substring(sep + 1))] = true;
+    }
     final path = <Pos>[];
     var calls = 0;
 
@@ -271,24 +284,20 @@ class GameBoard {
       calls++;
       if (calls > 20000) return false;
       path.add(cur);
-      visited.add(cur.key);
+      final curId = cur.r * cols + cur.c;
+      visited[curId] = true;
       if (cur.r == end.r && cur.c == end.c) return true;
 
-      final moves = _shuffle([
-        [-1, 0],
-        [1, 0],
-        [0, -1],
-        [0, 1]
-      ]);
+      final moves = _shuffle([0, 1, 2, 3]);
       for (final m in moves) {
-        final next =
-            Pos((cur.r + m[0] + rows) % rows, (cur.c + m[1] + cols) % cols);
-        if (!visited.contains(next.key)) {
-          if (dfs(next)) return true;
+        final nr = (cur.r + _moveDr[m] + rows) % rows;
+        final nc = (cur.c + _moveDc[m] + cols) % cols;
+        if (!visited[nr * cols + nc]) {
+          if (dfs(Pos(nr, nc))) return true;
         }
       }
       path.removeLast();
-      visited.remove(cur.key);
+      visited[curId] = false;
       return false;
     }
 
@@ -319,6 +328,14 @@ class GameBoard {
       Chain ch, List<Chain> allChains, List<List<String>> grid, int rows, int cols) {
     final stateCount = 4 + rows * cols * 4;
     int gridId(int r, int c, int entry) => 4 + ((r * cols) + c) * 4 + entry;
+    // Células de início/fim de qualquer cadeia (exceto o próprio fim, que é
+    // checado antes) — calculado uma vez em vez de varrer as cadeias a cada
+    // estado visitado.
+    final markerCell = List<bool>.filled(rows * cols, false);
+    for (final o in allChains) {
+      markerCell[o.end.r * cols + o.end.c] = true;
+      markerCell[o.start.r * cols + o.start.c] = true;
+    }
     final dist = List<int>.filled(stateCount, 1 << 30);
     final done = List<bool>.filled(stateCount, false);
     final dq = Queue<int>();
@@ -365,8 +382,7 @@ class GameBoard {
         if (d < best) best = d;
         continue;
       }
-      if (allChains.any((o) => o.end.r == r && o.end.c == c)) continue;
-      if (allChains.any((o) => o.start.r == r && o.start.c == c)) continue;
+      if (markerCell[r * cols + c]) continue;
 
       final type = grid[r][c];
       if (type == 'D') {
@@ -390,7 +406,49 @@ class GameBoard {
     return best;
   }
 
+  /// Cópia nova (estado inicial da fase) — grade e cadeias independentes,
+  /// então mexer numa cópia nunca afeta outra.
+  GameBoard _pristineCopy() => GameBoard._(
+        rows,
+        cols,
+        [for (final r in originalGrid) List<String>.of(r)],
+        [
+          for (var i = 0; i < chains.length; i++)
+            Chain(
+                start: chains[i].start,
+                end: chains[i].end,
+                color: chains[i].color,
+                path: chains[i].path,
+                startDir: originalStartDirs[i]),
+        ],
+        minTaps,
+        maxTaps,
+      );
+
+  /// Última fase gerada, no estado inicial. Abrir uma fase gera o mesmo
+  /// tabuleiro duas vezes (detalhe da fase e tela de jogo, além de cada
+  /// rebuild do diálogo); como a geração é determinística pela definição
+  /// da fase, a repetição só copia em vez de gerar de novo.
+  static (LevelDef, GameBoard)? _lastGenerated;
+
   static GameBoard generate(LevelDef level) {
+    final cached = _lastGenerated;
+    if (cached != null && _sameLevel(cached.$1, level)) {
+      return cached.$2._pristineCopy();
+    }
+    final board = _generate(level);
+    _lastGenerated = (level, board._pristineCopy());
+    return board;
+  }
+
+  static bool _sameLevel(LevelDef a, LevelDef b) =>
+      a.id == b.id &&
+      a.rows == b.rows &&
+      a.cols == b.cols &&
+      a.chains == b.chains &&
+      a.seed == b.seed;
+
+  static GameBoard _generate(LevelDef level) {
     final rows = level.rows;
     final cols = level.cols;
     final numChains = level.chains;
