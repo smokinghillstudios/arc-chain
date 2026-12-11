@@ -1,5 +1,9 @@
 import 'dart:async' show unawaited;
+import 'dart:io';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,6 +18,7 @@ import 'ui/screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(_initCrashlytics());
   unawaited(
       SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]));
   // O 1º frame só espera as preferências e o progresso (a splash decide a
@@ -33,6 +38,24 @@ Future<void> main() async {
       () => unawaited(AdsService.instance.init()),
     );
   });
+}
+
+/// Firebase + Crashlytics (porte do ARCO): passa a registrar erros não
+/// tratados do Flutter/Dart. Pulado sob `flutter test`; sem
+/// `google-services.json` (ver android/app/build.gradle.kts) a inicialização
+/// falha e o app segue normal, só sem relatório de crash.
+Future<void> _initCrashlytics() async {
+  if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+  try {
+    await Firebase.initializeApp();
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+  } catch (_) {
+    // Firebase indisponível: app segue sem relatório de crash.
+  }
 }
 
 class ArcChainApp extends StatelessWidget {

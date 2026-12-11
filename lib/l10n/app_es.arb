@@ -32,5 +32,6 @@
   "cardWrapTitle": "Los bordes se conectan",
   "cardWrapText": "Lo que sale por un lado del tablero entra por el lado opuesto.",
   "cardMeetTitle": "Un color por arco",
-  "cardMeetText": "Dos colores no pueden compartir un arco: cuando se encuentran, se detienen ahí."
+  "cardMeetText": "Dos colores no pueden compartir un arco: cuando se encuentran, se detienen ahí.",
+  "videoUnavailable": "Video no disponible ahora. Inténtalo de nuevo en un momento."
 }

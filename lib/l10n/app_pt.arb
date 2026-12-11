@@ -131,5 +131,9 @@
   "cardMeetText": "Duas cores não passam pelo mesmo arco: quando se encontram, param ali.",
   "@cardMeetText": {
     "description": "Card do tutorial: cores que se encontram param ali."
+  },
+  "videoUnavailable": "Vídeo indisponível agora. Tente de novo em instantes.",
+  "@videoUnavailable": {
+    "description": "Aviso quando não há vídeo premiado carregado (parada de vídeo do mapa)."
   }
 }

@@ -32,5 +32,6 @@
   "cardWrapTitle": "Ränder sind verbunden",
   "cardWrapText": "Was das Brett auf einer Seite verlässt, kommt auf der gegenüberliegenden Seite wieder herein.",
   "cardMeetTitle": "Eine Farbe pro Bogen",
-  "cardMeetText": "Zwei Farben teilen sich keinen Bogen: Wenn sie sich treffen, bleiben sie dort stehen."
+  "cardMeetText": "Zwei Farben teilen sich keinen Bogen: Wenn sie sich treffen, bleiben sie dort stehen.",
+  "videoUnavailable": "Video gerade nicht verfügbar. Versuche es gleich noch einmal."
 }

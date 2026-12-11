@@ -32,5 +32,6 @@
   "cardWrapTitle": "Các cạnh nối liền",
   "cardWrapText": "Thứ gì ra khỏi một cạnh bảng sẽ vào lại từ cạnh đối diện.",
   "cardMeetTitle": "Mỗi cung một màu",
-  "cardMeetText": "Hai màu không thể đi chung một cung: gặp nhau là dừng lại ở đó."
+  "cardMeetText": "Hai màu không thể đi chung một cung: gặp nhau là dừng lại ở đó.",
+  "videoUnavailable": "Hiện chưa có video. Hãy thử lại sau giây lát."
 }

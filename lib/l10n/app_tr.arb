@@ -32,5 +32,6 @@
   "cardWrapTitle": "Kenarlar birleşir",
   "cardWrapText": "Tahtanın bir yanından çıkan karşı yandan geri girer.",
   "cardMeetTitle": "Her yaya bir renk",
-  "cardMeetText": "İki renk aynı yayı paylaşamaz: karşılaştıklarında orada dururlar."
+  "cardMeetText": "İki renk aynı yayı paylaşamaz: karşılaştıklarında orada dururlar.",
+  "videoUnavailable": "Video şu anda kullanılamıyor. Birazdan tekrar dene."
 }

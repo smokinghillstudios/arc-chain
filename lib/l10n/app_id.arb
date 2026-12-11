@@ -32,5 +32,6 @@
   "cardWrapTitle": "Tepi saling terhubung",
   "cardWrapText": "Yang keluar dari satu sisi papan masuk lagi dari sisi seberangnya.",
   "cardMeetTitle": "Satu warna per busur",
-  "cardMeetText": "Dua warna tidak bisa berbagi busur: saat bertemu, keduanya berhenti di situ."
+  "cardMeetText": "Dua warna tidak bisa berbagi busur: saat bertemu, keduanya berhenti di situ.",
+  "videoUnavailable": "Video belum tersedia. Coba lagi sebentar lagi."
 }

@@ -110,4 +110,8 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get cardMeetText =>
       'İki renk aynı yayı paylaşamaz: karşılaştıklarında orada dururlar.';
+
+  @override
+  String get videoUnavailable =>
+      'Video şu anda kullanılamıyor. Birazdan tekrar dene.';
 }

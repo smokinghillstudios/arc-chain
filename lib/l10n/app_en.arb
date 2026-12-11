@@ -32,5 +32,6 @@
   "cardWrapTitle": "Edges connect",
   "cardWrapText": "Whatever leaves one side of the board comes back in on the opposite side.",
   "cardMeetTitle": "One color per arc",
-  "cardMeetText": "Two colors can't share an arc: when they meet, they stop right there."
+  "cardMeetText": "Two colors can't share an arc: when they meet, they stop right there.",
+  "videoUnavailable": "Video not available right now. Try again in a moment."
 }

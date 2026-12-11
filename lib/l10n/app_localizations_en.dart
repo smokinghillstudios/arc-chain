@@ -111,4 +111,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cardMeetText =>
       'Two colors can\'t share an arc: when they meet, they stop right there.';
+
+  @override
+  String get videoUnavailable =>
+      'Video not available right now. Try again in a moment.';
 }

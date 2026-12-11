@@ -110,4 +110,8 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get cardMeetText =>
       'Hai màu không thể đi chung một cung: gặp nhau là dừng lại ở đó.';
+
+  @override
+  String get videoUnavailable =>
+      'Hiện chưa có video. Hãy thử lại sau giây lát.';
 }

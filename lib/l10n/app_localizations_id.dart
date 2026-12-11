@@ -111,4 +111,8 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get cardMeetText =>
       'Dua warna tidak bisa berbagi busur: saat bertemu, keduanya berhenti di situ.';
+
+  @override
+  String get videoUnavailable =>
+      'Video belum tersedia. Coba lagi sebentar lagi.';
 }

@@ -313,6 +313,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Duas cores não passam pelo mesmo arco: quando se encontram, param ali.'**
   String get cardMeetText;
+
+  /// Aviso quando não há vídeo premiado carregado (parada de vídeo do mapa).
+  ///
+  /// In pt, this message translates to:
+  /// **'Vídeo indisponível agora. Tente de novo em instantes.'**
+  String get videoUnavailable;
 }
 
 class _AppLocalizationsDelegate

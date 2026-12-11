@@ -12,9 +12,6 @@ import '../widgets/hex_badge.dart';
 import 'trophy_dialog.dart';
 import '../../l10n/l10n.dart';
 
-/// Segundos do anúncio simulado (fallback quando o vídeo não carrega).
-const kSimulatedAdSeconds = 5;
-
 /// Toques extras oferecidos a quem assiste o vídeo após perder — mostrado
 /// no diálogo de derrota e efetivamente concedido pelo chamador
 /// (`GameScreen._offerExtraTaps`).
@@ -440,33 +437,27 @@ class _DefeatDialogState extends State<_DefeatDialog> {
   static const double _actionBtnGap = 18;
   static const double _videoBoxWidth = _actionBtnSize * 2 + _actionBtnGap;
 
-  bool watching = false;
-  int remaining = kSimulatedAdSeconds;
-  Timer? _timer;
+  /// Evita abrir o vídeo 2× com toques seguidos enquanto o anúncio sobe.
+  bool _busy = false;
 
   @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+  void initState() {
+    super.initState();
+    // Dá tempo de carregar um vídeo antes do toque, se ainda não houver.
+    AdsService.instance.ensureLoaded();
   }
 
+  /// Vídeo premiado: só concede os toques se ele foi assistido até o fim —
+  /// sem anúncio disponível o botão fica esmaecido e não há recompensa.
   Future<void> _watchAd() async {
-    // Tenta o rewarded real (release); null = indisponível → simulação.
+    if (_busy) return;
+    _busy = true;
     final earned = await AdsService.instance.showRewarded();
+    _busy = false;
     if (!mounted) return;
-    if (earned != null) {
-      if (earned) Navigator.of(context).pop(DefeatAction.continueWithVideo);
-      return;
+    if (earned == true) {
+      Navigator.of(context).pop(DefeatAction.continueWithVideo);
     }
-    setState(() => watching = true);
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) return;
-      setState(() => remaining--);
-      if (remaining <= 0) {
-        t.cancel();
-        Navigator.of(context).pop(DefeatAction.continueWithVideo);
-      }
-    });
   }
 
   @override
@@ -498,26 +489,18 @@ class _DefeatDialogState extends State<_DefeatDialog> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 26, 16, 0),
               child: Center(
-                child: watching
-                    ? Container(
-                        width: _videoBoxWidth,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1A2A38),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Center(
-                          child: Text(
-                            '$remaining',
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFFB5EAD7),
-                            ),
-                          ),
-                        ),
-                      )
-                    : GestureDetector(
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: AdsService.instance.rewardedReady,
+                  // Sem vídeo carregado: esmaecido e sem toque.
+                  builder: (context, ready, child) => IgnorePointer(
+                    ignoring: !ready,
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 200),
+                      opacity: ready ? 1 : 0.35,
+                      child: child,
+                    ),
+                  ),
+                  child: GestureDetector(
                         onTap: _watchAd,
                         child: Stack(
                           clipBehavior: Clip.none,
@@ -564,6 +547,7 @@ class _DefeatDialogState extends State<_DefeatDialog> {
                           ],
                         ),
                       ),
+                ),
               ),
             ),
             Padding(

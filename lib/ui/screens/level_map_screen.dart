@@ -10,7 +10,6 @@ import '../../audio/music.dart';
 import '../../controller/progress.dart';
 import '../../controller/trophy_service.dart';
 import '../../core/engine.dart';
-import '../overlays/game_dialogs.dart' show kSimulatedAdSeconds;
 import '../overlays/phase_detail_dialog.dart';
 import '../overlays/trophy_dialog.dart';
 import '../theme.dart';
@@ -269,7 +268,7 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   /// Parada de vídeo: vídeo obrigatório libera as fases seguintes. Toca no
   /// ícone e entra direto no anúncio — um diálogo com spinner por baixo dele
   /// só piscava na tela antes de o anúncio subir. Sem anúncio disponível,
-  /// cai na contagem simulada.
+  /// só avisa (não há mais contagem simulada que libere de graça).
   Future<void> _openCheckpoint(int k) async {
     if (_checkpointBusy) return;
     if (_checkpoints.contains(k)) return; // já liberada
@@ -281,11 +280,13 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     bool? watched;
     try {
       watched = await AdsService.instance.showRewarded();
-      if (watched == null && mounted) {
-        watched = await showSimulatedCheckpointDialog(context);
-      }
     } finally {
       _checkpointBusy = false;
+    }
+    if (watched == null && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.videoUnavailable)));
     }
     if (watched == true && mounted) {
       setState(() => _checkpoints.add(k));
@@ -946,76 +947,6 @@ class LevelMapPainter extends CustomPainter {
       old.revealT != revealT ||
       !setEquals(old.checkpoints, checkpoints) ||
       !mapEquals(old.stars, stars);
-}
-
-/// Contagem simulada da parada de vídeo — só usada quando não há anúncio
-/// real disponível (ver `_openCheckpoint`). Retorna true ao fim da contagem.
-Future<bool?> showSimulatedCheckpointDialog(BuildContext context) {
-  return showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => const _CheckpointDialog(),
-  );
-}
-
-class _CheckpointDialog extends StatefulWidget {
-  const _CheckpointDialog();
-
-  @override
-  State<_CheckpointDialog> createState() => _CheckpointDialogState();
-}
-
-class _CheckpointDialogState extends State<_CheckpointDialog> {
-  int remaining = kSimulatedAdSeconds;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) return;
-      setState(() => remaining--);
-      if (remaining <= 0) {
-        t.cancel();
-        Navigator.of(context).pop(true);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: const Color(0xFFFAFAF8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Container(
-          width: 120,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1A1228),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Center(
-            child: Text(
-              '$remaining',
-              style: const TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFFB5EAD7),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Coluna fixa de balões flutuantes no canto superior esquerdo do mapa —

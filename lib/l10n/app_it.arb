@@ -32,5 +32,6 @@
   "cardWrapTitle": "I bordi si collegano",
   "cardWrapText": "Ciò che esce da un lato del tabellone rientra dal lato opposto.",
   "cardMeetTitle": "Un colore per arco",
-  "cardMeetText": "Due colori non condividono un arco: quando si incontrano, si fermano lì."
+  "cardMeetText": "Due colori non condividono un arco: quando si incontrano, si fermano lì.",
+  "videoUnavailable": "Video non disponibile ora. Riprova tra poco."
 }

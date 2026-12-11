@@ -32,5 +32,6 @@
   "cardWrapTitle": "Les bords se rejoignent",
   "cardWrapText": "Ce qui sort d'un côté du plateau rentre par le côté opposé.",
   "cardMeetTitle": "Une couleur par arc",
-  "cardMeetText": "Deux couleurs ne partagent pas un arc : quand elles se rencontrent, elles s'arrêtent là."
+  "cardMeetText": "Deux couleurs ne partagent pas un arc : quand elles se rencontrent, elles s'arrêtent là.",
+  "videoUnavailable": "Vidéo indisponible pour le moment. Réessayez dans un instant."
 }

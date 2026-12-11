@@ -111,4 +111,8 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get cardMeetText =>
       'Twee kleuren delen geen boog: als ze elkaar tegenkomen, stoppen ze daar.';
+
+  @override
+  String get videoUnavailable =>
+      'Video nu niet beschikbaar. Probeer het zo meteen opnieuw.';
 }
