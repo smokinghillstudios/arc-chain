@@ -27,7 +27,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.taufemback.arc_chain"
+    namespace = "com.smokinghillstudios.arcchain"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -37,7 +37,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.taufemback.arc_chain"
+        applicationId = "com.smokinghillstudios.arcchain"
         // google_mobile_ads e Firebase exigem minSdk >= 23.
         minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = flutter.targetSdkVersion

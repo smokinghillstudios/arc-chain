@@ -27,24 +27,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tryAgain => 'Thử lại';
 
   @override
-  String get backToLevels => 'Quay lại chọn màn';
-
-  @override
-  String get restartLevel => 'Chơi lại màn này';
-
-  @override
-  String get soundOn => 'Bật âm thanh';
-
-  @override
-  String get soundOff => 'Tắt âm thanh';
-
-  @override
-  String get musicOn => 'Bật nhạc';
-
-  @override
-  String get musicOff => 'Tắt nhạc';
-
-  @override
   String get language => 'Ngôn ngữ';
 
   @override
@@ -68,12 +50,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get cancel => 'Hủy';
-
-  @override
-  String get colorGlyphsOn => 'Hiện ký hiệu màu';
-
-  @override
-  String get colorGlyphsOff => 'Ẩn ký hiệu màu';
 
   @override
   String get help => 'Trợ giúp';
@@ -114,4 +90,50 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get videoUnavailable =>
       'Hiện chưa có video. Hãy thử lại sau giây lát.';
+
+  @override
+  String get victory => 'CHIẾN THẮNG';
+
+  @override
+  String get defeat => 'THẤT BẠI';
+
+  @override
+  String watchForMoves(int n) {
+    return 'Xem video, nhận +$n lượt';
+  }
+
+  @override
+  String get pause => 'TẠM DỪNG';
+
+  @override
+  String get sound => 'Âm thanh';
+
+  @override
+  String get music => 'Nhạc';
+
+  @override
+  String get colorSymbols => 'Màu';
+
+  @override
+  String get restart => 'Chơi lại từ đầu';
+
+  @override
+  String get mapLabel => 'Bản đồ';
+
+  @override
+  String get play => 'Chơi';
+
+  @override
+  String get trophyRoomTitle => 'CÚP';
+
+  @override
+  String get moves => 'LƯỢT';
+
+  @override
+  String get objective => 'MỤC TIÊU';
+
+  @override
+  String movesLeftA11y(int n) {
+    return 'Còn $n lượt';
+  }
 }

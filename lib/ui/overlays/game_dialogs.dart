@@ -111,10 +111,17 @@ class _VictoryDialogState extends State<_VictoryDialog> {
               color: playGreen,
               padding: const EdgeInsets.fromLTRB(20, 28, 20, 26),
               alignment: Alignment.center,
-              child: const Icon(
-                Icons.check_rounded,
-                size: 46,
-                color: Colors.white,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.check_rounded,
+                    size: 40,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(context.l10n.victory, style: _headerTitleStyle),
+                ],
               ),
             ),
             Stack(
@@ -129,7 +136,9 @@ class _VictoryDialogState extends State<_VictoryDialog> {
                       SizedBox(
                         height: 96,
                         child: _VictoryStars(
-                            stars: stars, onComplete: _onStarsDone),
+                          stars: stars,
+                          onComplete: _onStarsDone,
+                        ),
                       ),
                       const SizedBox(height: 22),
                       IgnorePointer(
@@ -144,16 +153,20 @@ class _VictoryDialogState extends State<_VictoryDialog> {
                                 size: kDialogButtonSize,
                                 icon: Icons.refresh,
                                 tooltip: context.l10n.playAgain,
-                                onTap: () => Navigator.of(context)
-                                    .pop(VictoryAction.retry),
+                                label: context.l10n.playAgain,
+                                onTap: () => Navigator.of(
+                                  context,
+                                ).pop(VictoryAction.retry),
                               ),
                               const SizedBox(width: 18),
                               _SettingsIconButton(
                                 size: kDialogButtonSize,
-                                icon: Icons.grid_view,
-                                tooltip: context.l10n.backToLevels,
-                                onTap: () => Navigator.of(context)
-                                    .pop(VictoryAction.menu),
+                                icon: Icons.map_outlined,
+                                tooltip: context.l10n.mapLabel,
+                                label: context.l10n.mapLabel,
+                                onTap: () => Navigator.of(
+                                  context,
+                                ).pop(VictoryAction.menu),
                               ),
                             ],
                           ),
@@ -189,14 +202,15 @@ class _VictoryStarsState extends State<_VictoryStars>
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2800),
-    )
-      ..addStatusListener((s) {
-        if (s == AnimationStatus.completed) widget.onComplete?.call();
-      })
-      ..forward();
+    _c =
+        AnimationController(
+            vsync: this,
+            duration: const Duration(milliseconds: 2800),
+          )
+          ..addStatusListener((s) {
+            if (s == AnimationStatus.completed) widget.onComplete?.call();
+          })
+          ..forward();
   }
 
   @override
@@ -370,16 +384,17 @@ class _ConfettiPainter extends CustomPainter {
       final opacity = local < 0.12
           ? local / 0.12
           : local > 0.85
-              ? 1 - (local - 0.85) / 0.15
-              : 1.0;
+          ? 1 - (local - 0.85) / 0.15
+          : 1.0;
       if (opacity <= 0) continue;
 
       final x = p.dx * size.width;
       final y = -12 + local * (size.height + 24);
       final angle = p.turns * 2 * math.pi * local;
       final paint = Paint()
-        ..color = chainColors[p.colorIndex]
-            .withValues(alpha: opacity.clamp(0.0, 1.0));
+        ..color = chainColors[p.colorIndex].withValues(
+          alpha: opacity.clamp(0.0, 1.0),
+        );
 
       canvas.save();
       canvas.translate(x, y);
@@ -389,7 +404,10 @@ class _ConfettiPainter extends CustomPainter {
       } else {
         canvas.drawRect(
           Rect.fromCenter(
-              center: Offset.zero, width: p.size * 0.7, height: p.size),
+            center: Offset.zero,
+            width: p.size * 0.7,
+            height: p.size,
+          ),
           paint,
         );
       }
@@ -476,18 +494,37 @@ class _DefeatDialogState extends State<_DefeatDialog> {
               color: defeatRed,
               padding: const EdgeInsets.fromLTRB(20, 28, 20, 26),
               alignment: Alignment.center,
-              child: const Text(
-                '×',
-                style: TextStyle(
-                  fontSize: 44,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  height: 1,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    '×',
+                    style: TextStyle(
+                      fontSize: 44,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      height: 1,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(context.l10n.defeat, style: _headerTitleStyle),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 22, 16, 8),
+              child: Text(
+                context.l10n.watchForMoves(kDefeatExtraTaps),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF5C6871),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 26, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
               child: Center(
                 child: ValueListenableBuilder<bool>(
                   valueListenable: AdsService.instance.rewardedReady,
@@ -501,52 +538,41 @@ class _DefeatDialogState extends State<_DefeatDialog> {
                     ),
                   ),
                   child: GestureDetector(
-                        onTap: _watchAd,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Container(
-                              width: _videoBoxWidth,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: paperLine,
-                                  width: 2,
+                    onTap: _watchAd,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: _videoBoxWidth,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: paperLine, width: 2),
+                          ),
+                          alignment: Alignment.center,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Text(
+                                '+$kDefeatExtraTaps',
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF2C2C2C),
                                 ),
                               ),
-                              alignment: Alignment.center,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.touch_app_rounded,
-                                      size: 22, color: Color(0xFF2C2C2C)),
-                                  const SizedBox(width: 6),
-                                  const Text(
-                                    '$kDefeatExtraTaps',
-                                    style: TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w900,
-                                      color: Color(0xFF2C2C2C),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Positioned(
-                              left: -14,
-                              top: 12,
-                              child: _PlusBadge(),
-                            ),
-                            const Positioned(
-                              bottom: -9,
-                              right: -9,
-                              child: _CornerHex(),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                        const Positioned(
+                          bottom: -9,
+                          right: -9,
+                          child: _CornerHex(),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -559,48 +585,21 @@ class _DefeatDialogState extends State<_DefeatDialog> {
                     size: _actionBtnSize,
                     icon: Icons.refresh,
                     tooltip: context.l10n.tryAgain,
+                    label: context.l10n.tryAgain,
                     onTap: () => Navigator.of(context).pop(DefeatAction.retry),
                   ),
                   const SizedBox(width: _actionBtnGap),
                   _SettingsIconButton(
                     size: _actionBtnSize,
-                    icon: Icons.grid_view,
-                    tooltip: context.l10n.backToLevels,
+                    icon: Icons.map_outlined,
+                    tooltip: context.l10n.mapLabel,
+                    label: context.l10n.mapLabel,
                     onTap: () => Navigator.of(context).pop(DefeatAction.menu),
                   ),
                 ],
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Selo circular com "+" sobreposto à borda esquerda da caixa de
-/// recompensa do vídeo.
-class _PlusBadge extends StatelessWidget {
-  const _PlusBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        border: Border.all(color: paperLine, width: 2),
-      ),
-      alignment: Alignment.center,
-      child: const Text(
-        '+',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w900,
-          color: Color(0xFF2C2C2C),
-          height: 1,
         ),
       ),
     );
@@ -639,8 +638,8 @@ class _CornerHexPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Menu de configurações — grade 2×2 (som, música, reiniciar, voltar) com
-/// um botão de fechar centralizado embaixo, sem palavras.
+/// Menu de pausa (porte do ARCO) — título PAUSA, linha som/música/cores e
+/// linha recomeçar/mapa, todos com rótulo, e o X de fechar embaixo.
 enum SettingsAction { resetLevel, backToMap }
 
 Future<SettingsAction?> showSettingsDialog(
@@ -661,13 +660,24 @@ Future<SettingsAction?> showSettingsDialog(
       return StatefulBuilder(
         builder: (context, setState) => Dialog(
           backgroundColor: const Color(0xFFF7F3EC),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 20, 18, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Text(
+                  context.l10n.pause,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.5,
+                    color: ink,
+                  ),
+                ),
+                const SizedBox(height: 14),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Column(
@@ -676,44 +686,47 @@ Future<SettingsAction?> showSettingsDialog(
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          AudioToggleButton(
-                            size: kDialogButtonSize,
-                            enabled: sound,
-                            iconOn: Icons.volume_up,
-                            iconOff: Icons.volume_off,
-                            tooltip: sound
-                                ? context.l10n.soundOff
-                                : context.l10n.soundOn,
-                            onTap: () {
-                              setState(() => sound = !sound);
-                              onToggleSound(sound);
-                            },
+                          _labeled(
+                            context.l10n.sound,
+                            AudioToggleButton(
+                              size: kDialogButtonSize,
+                              enabled: sound,
+                              iconOn: Icons.volume_up,
+                              iconOff: Icons.volume_off,
+                              tooltip: context.l10n.sound,
+                              onTap: () {
+                                setState(() => sound = !sound);
+                                onToggleSound(sound);
+                              },
+                            ),
                           ),
                           const SizedBox(width: 14),
-                          AudioToggleButton(
-                            size: kDialogButtonSize,
-                            enabled: music,
-                            iconOn: Icons.music_note,
-                            iconOff: Icons.music_off,
-                            tooltip: music
-                                ? context.l10n.musicOff
-                                : context.l10n.musicOn,
-                            onTap: () {
-                              setState(() => music = !music);
-                              onToggleMusic(music);
-                            },
+                          _labeled(
+                            context.l10n.music,
+                            AudioToggleButton(
+                              size: kDialogButtonSize,
+                              enabled: music,
+                              iconOn: Icons.music_note,
+                              iconOff: Icons.music_off,
+                              tooltip: context.l10n.music,
+                              onTap: () {
+                                setState(() => music = !music);
+                                onToggleMusic(music);
+                              },
+                            ),
                           ),
                           const SizedBox(width: 14),
-                          _ColorGlyphToggleButton(
-                            size: kDialogButtonSize,
-                            enabled: glyphs,
-                            tooltip: glyphs
-                                ? context.l10n.colorGlyphsOff
-                                : context.l10n.colorGlyphsOn,
-                            onTap: () {
-                              setState(() => glyphs = !glyphs);
-                              onToggleColorGlyphs(glyphs);
-                            },
+                          _labeled(
+                            context.l10n.colorSymbols,
+                            _ColorGlyphToggleButton(
+                              size: kDialogButtonSize,
+                              enabled: glyphs,
+                              tooltip: context.l10n.colorSymbols,
+                              onTap: () {
+                                setState(() => glyphs = !glyphs);
+                                onToggleColorGlyphs(glyphs);
+                              },
+                            ),
                           ),
                         ],
                       ),
@@ -726,17 +739,21 @@ Future<SettingsAction?> showSettingsDialog(
                           _SettingsIconButton(
                             size: kDialogButtonSize,
                             icon: Icons.refresh,
-                            tooltip: context.l10n.restartLevel,
-                            onTap: () => Navigator.of(context)
-                                .pop(SettingsAction.resetLevel),
+                            tooltip: context.l10n.restart,
+                            label: context.l10n.restart,
+                            onTap: () => Navigator.of(
+                              context,
+                            ).pop(SettingsAction.resetLevel),
                           ),
                           const SizedBox(width: 14),
                           _SettingsIconButton(
                             size: kDialogButtonSize,
-                            icon: Icons.grid_view,
-                            tooltip: context.l10n.backToLevels,
-                            onTap: () => Navigator.of(context)
-                                .pop(SettingsAction.backToMap),
+                            icon: Icons.map_outlined,
+                            tooltip: context.l10n.mapLabel,
+                            label: context.l10n.mapLabel,
+                            onTap: () => Navigator.of(
+                              context,
+                            ).pop(SettingsAction.backToMap),
                           ),
                         ],
                       ),
@@ -768,15 +785,24 @@ class _SettingsIconButton extends StatelessWidget {
   final VoidCallback onTap;
   final double size;
 
+  /// Rótulo curto embaixo do botão (null = sem rótulo).
+  final String? label;
+
   const _SettingsIconButton({
     required this.icon,
     required this.tooltip,
     required this.onTap,
     this.size = 44,
+    this.label,
   });
 
   @override
   Widget build(BuildContext context) {
+    final button = _button();
+    return label == null ? button : _labeled(label!, button);
+  }
+
+  Widget _button() {
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -860,4 +886,34 @@ class _ColorGlyphToggleButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Título branco dos cabeçalhos de vitória/derrota (VITÓRIA / DERROTA).
+const _headerTitleStyle = TextStyle(
+  fontSize: 26,
+  fontWeight: FontWeight.w900,
+  letterSpacing: 0.5,
+  color: Colors.white,
+  height: 1,
+);
+
+/// Botão com um rótulo curto embaixo (diálogos de fim de fase e pausa) —
+/// mesmo estilo do ARCO.
+Widget _labeled(String label, Widget button) {
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      button,
+      const SizedBox(height: 5),
+      Text(
+        label,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF5C6871),
+        ),
+      ),
+    ],
+  );
 }

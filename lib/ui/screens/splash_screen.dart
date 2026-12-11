@@ -80,8 +80,8 @@ class _SplashScreenState extends State<SplashScreen> {
                   // O PNG é 1024×1024 (~4 MB decodificado); decodifica só
                   // no tamanho exibido — a splash fica na pilha por baixo do
                   // mapa o jogo todo.
-                  cacheWidth:
-                      (176 * MediaQuery.devicePixelRatioOf(context)).round(),
+                  cacheWidth: (176 * MediaQuery.devicePixelRatioOf(context))
+                      .round(),
                   fit: BoxFit.cover,
                 ),
               ),
@@ -106,7 +106,8 @@ class _SplashScreenState extends State<SplashScreen> {
                   onTap: () {
                     // Visita diária só na 1ª abertura de um novo dia civil
                     // — o resto do dia vai direto pro mapa.
-                    final isNewDay = Progress.instance.lastVisitDate !=
+                    final isNewDay =
+                        Progress.instance.lastVisitDate !=
                         dailyDateStr(DateTime.now());
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -126,6 +127,15 @@ class _SplashScreenState extends State<SplashScreen> {
                       color: paper,
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                context.l10n.play,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: ink,
                 ),
               ),
               const Spacer(flex: 3),
@@ -153,17 +163,18 @@ class _SplashScreenState extends State<SplashScreen> {
 Future<void> _chooseLanguage(BuildContext context) {
   final current = LocaleSettings.locale.value?.languageCode;
   Widget option(String label, String? code) => ListTile(
-        title: Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.w700, color: ink),
-        ),
-        trailing:
-            current == code ? const Icon(Icons.check_rounded, color: ink) : null,
-        onTap: () {
-          LocaleSettings.set(code == null ? null : Locale(code));
-          Navigator.of(context).pop();
-        },
-      );
+    title: Text(
+      label,
+      style: const TextStyle(fontWeight: FontWeight.w700, color: ink),
+    ),
+    trailing: current == code
+        ? const Icon(Icons.check_rounded, color: ink)
+        : null,
+    onTap: () {
+      LocaleSettings.set(code == null ? null : Locale(code));
+      Navigator.of(context).pop();
+    },
+  );
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -207,18 +218,25 @@ Future<void> _confirmReset(BuildContext context) async {
       title: Text(
         ctx.l10n.resetTitle,
         style: const TextStyle(
-            fontSize: 20, fontWeight: FontWeight.w800, color: ink),
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: ink,
+        ),
       ),
       content: Text(
         ctx.l10n.resetMessage,
         style: TextStyle(
-            fontSize: 15, height: 1.4, color: ink.withValues(alpha: 0.75)),
+          fontSize: 15,
+          height: 1.4,
+          color: ink.withValues(alpha: 0.75),
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
           style: TextButton.styleFrom(
-              foregroundColor: ink.withValues(alpha: 0.6)),
+            foregroundColor: ink.withValues(alpha: 0.6),
+          ),
           child: Text(ctx.l10n.cancel),
         ),
         TextButton(
@@ -239,7 +257,7 @@ Future<void> _confirmReset(BuildContext context) async {
   AccessibilitySettings.instance.colorGlyphsEnabled = false;
   LocaleSettings.locale.value = null;
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(context.l10n.resetDone)),
-  );
+  ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(context.l10n.resetDone)));
 }

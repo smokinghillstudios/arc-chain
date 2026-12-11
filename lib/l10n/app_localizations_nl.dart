@@ -27,24 +27,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get tryAgain => 'Opnieuw proberen';
 
   @override
-  String get backToLevels => 'Terug naar levelselectie';
-
-  @override
-  String get restartLevel => 'Level opnieuw starten';
-
-  @override
-  String get soundOn => 'Geluid aan';
-
-  @override
-  String get soundOff => 'Geluid uit';
-
-  @override
-  String get musicOn => 'Muziek aan';
-
-  @override
-  String get musicOff => 'Muziek uit';
-
-  @override
   String get language => 'Taal';
 
   @override
@@ -68,12 +50,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get cancel => 'Annuleren';
-
-  @override
-  String get colorGlyphsOn => 'Kleursymbolen tonen';
-
-  @override
-  String get colorGlyphsOff => 'Kleursymbolen verbergen';
 
   @override
   String get help => 'Help';
@@ -115,4 +91,50 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get videoUnavailable =>
       'Video nu niet beschikbaar. Probeer het zo meteen opnieuw.';
+
+  @override
+  String get victory => 'GEWONNEN';
+
+  @override
+  String get defeat => 'VERLOREN';
+
+  @override
+  String watchForMoves(int n) {
+    return 'Kijk en krijg +$n zetten';
+  }
+
+  @override
+  String get pause => 'PAUZE';
+
+  @override
+  String get sound => 'Geluid';
+
+  @override
+  String get music => 'Muziek';
+
+  @override
+  String get colorSymbols => 'Kleuren';
+
+  @override
+  String get restart => 'Opnieuw';
+
+  @override
+  String get mapLabel => 'Kaart';
+
+  @override
+  String get play => 'Spelen';
+
+  @override
+  String get trophyRoomTitle => 'TROFEEËN';
+
+  @override
+  String get moves => 'ZETTEN';
+
+  @override
+  String get objective => 'DOEL';
+
+  @override
+  String movesLeftA11y(int n) {
+    return 'Nog $n zetten';
+  }
 }

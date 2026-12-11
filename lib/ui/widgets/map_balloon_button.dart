@@ -13,6 +13,9 @@ class MapBalloonButton extends StatelessWidget {
   /// Ícone desenhado à mão no lugar de [icon] (recebe a cor do estado).
   final Widget Function(Color color)? iconBuilder;
   final String tooltip;
+
+  /// Rótulo curto embaixo do balão (null = sem rótulo), como no ARCO.
+  final String? label;
   final VoidCallback onTap;
   final bool active;
   final bool showDot;
@@ -22,6 +25,7 @@ class MapBalloonButton extends StatelessWidget {
     this.icon,
     this.iconBuilder,
     required this.tooltip,
+    this.label,
     required this.onTap,
     this.active = false,
     this.showDot = false,
@@ -29,6 +33,33 @@ class MapBalloonButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final balloon = _balloon();
+    if (label == null) return balloon;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        balloon,
+        const SizedBox(height: 3),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+          decoration: BoxDecoration(
+            color: paper.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            label!,
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF5C6871),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _balloon() {
     final iconColor = active ? Colors.white : ink.withValues(alpha: 0.55);
     return Tooltip(
       message: tooltip,
@@ -47,7 +78,8 @@ class MapBalloonButton extends StatelessWidget {
                 width: 48,
                 height: 48,
                 child: Center(
-                  child: iconBuilder?.call(iconColor) ??
+                  child:
+                      iconBuilder?.call(iconColor) ??
                       Icon(icon, size: 22, color: iconColor),
                 ),
               ),

@@ -164,18 +164,23 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   void _scrollToCurrent({bool animate = false}) {
     if (!_scroll.hasClients) return;
     final current = (_completedStreak + 1).clamp(1, _horizonLevels);
-    final nodeY = mapHeightFor(_horizonLevels) - 110 - levelSlot(current - 1) * 78.0;
+    final nodeY =
+        mapHeightFor(_horizonLevels) - 110 - levelSlot(current - 1) * 78.0;
     final viewport = _scroll.position.viewportDimension;
-    final target = (nodeY - viewport * 0.55)
-        .clamp(_minScrollOffset, _scroll.position.maxScrollExtent);
+    final target = (nodeY - viewport * 0.55).clamp(
+      _minScrollOffset,
+      _scroll.position.maxScrollExtent,
+    );
     if (!animate) {
       _scroll.jumpTo(target);
     } else if ((target - _scroll.offset).abs() >= 1) {
-      unawaited(_scroll.animateTo(
-        target,
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeInOutCubic,
-      ));
+      unawaited(
+        _scroll.animateTo(
+          target,
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeInOutCubic,
+        ),
+      );
     }
   }
 
@@ -214,16 +219,17 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
     if (play != true || !mounted) return;
     final wasCleared = (_stars[level] ?? 0) > 0;
     final oldStreak = _completedStreak;
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => GameScreen(level: def)),
-    );
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => GameScreen(level: def)));
     if (!mounted) return;
     // 1ª vitória nesta fase: anel/estrelas dela e o anel da nova fase
     // atual aparecem aos poucos, e o mapa desliza até a nova atual.
     if (!wasCleared && (_stars[level] ?? 0) > 0) _animateReveal(level);
     if (_completedStreak != oldStreak) {
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _scrollToCurrent(animate: true));
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _scrollToCurrent(animate: true),
+      );
     }
     setState(() {
       // Música e símbolos podem ter mudado na engrenagem da partida.
@@ -240,8 +246,10 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
 
   void _onTapUp(TapUpDetails details) {
     final local = details.localPosition;
-    final mapSize =
-        Size(MediaQuery.sizeOf(context).width, mapHeightFor(_horizonLevels));
+    final mapSize = Size(
+      MediaQuery.sizeOf(context).width,
+      mapHeightFor(_horizonLevels),
+    );
 
     // Paradas de vídeo primeiro (ficam entre os nós).
     final cps = checkpointPositions(mapSize, _horizonLevels);
@@ -272,8 +280,8 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   Future<void> _openCheckpoint(int k) async {
     if (_checkpointBusy) return;
     if (_checkpoints.contains(k)) return; // já liberada
-    final reachable = debugUnlockAllLevels ||
-        _completedStreak >= k * kCheckpointEvery;
+    final reachable =
+        debugUnlockAllLevels || _completedStreak >= k * kCheckpointEvery;
     if (!reachable) return;
 
     _checkpointBusy = true;
@@ -293,7 +301,9 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
       await Progress.instance.saveCheckpoints();
       final newTrophies = await checkAndPersistTrophies();
       if (!mounted) return;
-      setState(() => _hasUnseenTrophies = _hasUnseenTrophies || newTrophies.isNotEmpty);
+      setState(
+        () => _hasUnseenTrophies = _hasUnseenTrophies || newTrophies.isNotEmpty,
+      );
       if (newTrophies.isNotEmpty) {
         await showTrophyUnlockedDialog(context, ids: newTrophies);
       }
@@ -301,8 +311,9 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
   }
 
   Future<void> _openTrophies() async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const TrophyRoomScreen()));
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const TrophyRoomScreen()));
     if (!mounted) return;
     setState(() {
       _hasUnseenTrophies = Progress.instance.unlockedTrophies
@@ -367,7 +378,8 @@ class _LevelMapScreenState extends State<LevelMapScreen> {
 /// A cada [kCheckpointEvery] fases há uma parada de vídeo obrigatória na
 /// corda (entre a fase 5k e a 5k+1).
 const int kCheckpointEvery = 5;
-int checkpointCountFor(int totalLevels) => (totalLevels - 1) ~/ kCheckpointEvery;
+int checkpointCountFor(int totalLevels) =>
+    (totalLevels - 1) ~/ kCheckpointEvery;
 
 /// A trilha é uma sequência de "slots" igualmente espaçados: fases e
 /// paradas de vídeo ocupam cada uma o seu slot. Parametrizado pelo
@@ -399,20 +411,20 @@ Offset _slotPosition(Size size, int slot) {
 }
 
 /// Posição de cada nó de fase (compartilhada entre pintura e hit-test).
-List<Offset> levelNodePositions(Size size, int totalLevels) =>
-    [for (var i = 0; i < totalLevels; i++) _slotPosition(size, levelSlot(i))];
+List<Offset> levelNodePositions(Size size, int totalLevels) => [
+  for (var i = 0; i < totalLevels; i++) _slotPosition(size, levelSlot(i)),
+];
 
 /// Posições das paradas de vídeo (compartilhada entre pintura e hit-test).
 List<Offset> checkpointPositions(Size size, int totalLevels) => [
-      for (var k = 1; k <= checkpointCountFor(totalLevels); k++)
-        _slotPosition(size, _checkpointSlot(k)),
-    ];
+  for (var k = 1; k <= checkpointCountFor(totalLevels); k++)
+    _slotPosition(size, _checkpointSlot(k)),
+];
 
 /// Todos os slots em ordem — a corda atravessa todos.
 List<Offset> _allSlotPositions(Size size, int totalLevels) => [
-      for (var s = 0; s < totalSlotsFor(totalLevels); s++)
-        _slotPosition(size, s),
-    ];
+  for (var s = 0; s < totalSlotsFor(totalLevels); s++) _slotPosition(size, s),
+];
 
 /// Corda (Catmull-Rom) dos segmentos `[firstSeg, endSeg)` de [s] — o
 /// segmento i liga `s[i]` a `s[i + 1]`. Com o intervalo inteiro dá a corda
@@ -453,12 +465,12 @@ class _MapGeometry {
   static const twistHalfW = 5.5;
 
   _MapGeometry(this.size, this.horizonLevels)
-      : nodes = levelNodePositions(size, horizonLevels),
-        checkpoints = checkpointPositions(size, horizonLevels),
-        ropeSlots = [
-          ..._allSlotPositions(size, horizonLevels),
-          _slotPosition(size, totalSlotsFor(horizonLevels)),
-        ] {
+    : nodes = levelNodePositions(size, horizonLevels),
+      checkpoints = checkpointPositions(size, horizonLevels),
+      ropeSlots = [
+        ..._allSlotPositions(size, horizonLevels),
+        _slotPosition(size, totalSlotsFor(horizonLevels)),
+      ] {
     final full = _ropePath(ropeSlots, 0, ropeSlots.length - 1);
     for (final metric in full.computeMetrics()) {
       for (var d = 4.0; d + 4 < metric.length; d += 7.5) {
@@ -568,8 +580,9 @@ class LevelMapPainter extends CustomPainter {
     // que paint() roda de novo a cada tick de rolagem).
     const margin = 300.0;
     final viewTop = scroll.hasClients ? scroll.offset : 0.0;
-    final viewHeight =
-        scroll.hasClients ? scroll.position.viewportDimension : size.height;
+    final viewHeight = scroll.hasClients
+        ? scroll.position.viewportDimension
+        : size.height;
     final visibleTop = viewTop - margin;
     final visibleBottom = viewTop + viewHeight + margin;
     bool inView(double y) => y >= visibleTop && y <= visibleBottom;
@@ -596,8 +609,8 @@ class LevelMapPainter extends CustomPainter {
       if (!inView(p.dy)) continue;
       // Durante uma revelação, o destaque da nova fase atual só aparece
       // depois da fase vencida ganhar a decoração de concluída.
-      final isCurrent = level == current &&
-          (revealLevel == null || revealT > _kRevealSplit);
+      final isCurrent =
+          level == current && (revealLevel == null || revealT > _kRevealSplit);
       final revealed = level == revealLevel;
       final unlocked = _phaseUnlocked(level);
       final completed = (stars[level] ?? 0) > 0;
@@ -633,8 +646,10 @@ class LevelMapPainter extends CustomPainter {
           colors: chainColors,
           progress: revealLevel == null
               ? 1
-              : ((revealT - _kRevealSplit) / (1 - _kRevealSplit))
-                  .clamp(0.0, 1.0),
+              : ((revealT - _kRevealSplit) / (1 - _kRevealSplit)).clamp(
+                  0.0,
+                  1.0,
+                ),
         );
       } else if (completed) {
         // Concluído: anel cheio numa cor das cadeias (cicla pelo índice).
@@ -644,8 +659,9 @@ class LevelMapPainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 3
-            ..color = chainColors[i % chainColors.length]
-                .withValues(alpha: 0.85),
+            ..color = chainColors[i % chainColors.length].withValues(
+              alpha: 0.85,
+            ),
         );
       } else {
         canvas.drawCircle(
@@ -668,8 +684,8 @@ class LevelMapPainter extends CustomPainter {
             color: isCurrent
                 ? ink
                 : unlocked
-                    ? ink.withValues(alpha: 0.75)
-                    : const Color(0xFFC9C0B0),
+                ? ink.withValues(alpha: 0.75)
+                : const Color(0xFFC9C0B0),
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -683,15 +699,19 @@ class LevelMapPainter extends CustomPainter {
       if (revealed) canvas.restore();
     }
 
-    _paintEndCloud(
-        canvas, size, geo.ropeSlots.last, visibleTop, visibleBottom);
+    _paintEndCloud(canvas, size, geo.ropeSlots.last, visibleTop, visibleBottom);
   }
 
   /// Nuvem de fim de trilha: cobre o topo do mapa acima do trecho extra de
   /// corda depois da última fase (ver `ropeSlots` em [paint]) — nunca
   /// sobrepõe a última fase, só o pedaço de corda sem nenhum nó além dela.
-  void _paintEndCloud(Canvas canvas, Size size, Offset ropeEnd,
-      double visibleTop, double visibleBottom) {
+  void _paintEndCloud(
+    Canvas canvas,
+    Size size,
+    Offset ropeEnd,
+    double visibleTop,
+    double visibleBottom,
+  ) {
     final cloudWidth = size.width + 40;
     final cloudHeight = cloudWidth * (400 / 500);
     final cloudTop = cloudTopY(size, ropeEnd);
@@ -710,8 +730,7 @@ class LevelMapPainter extends CustomPainter {
       Paint()..color = Colors.white,
     );
 
-    const clipRect =
-        Rect.fromLTWH(80.207939, 377.75388, 496.74683, 263.64923);
+    const clipRect = Rect.fromLTWH(80.207939, 377.75388, 496.74683, 263.64923);
     void paintLayer(Path path, Color color, double ty) {
       canvas.save();
       canvas.translate(-80.733213, ty);
@@ -779,59 +798,54 @@ class LevelMapPainter extends CustomPainter {
 
   // Camadas de nuvem.svg (path1-0 .. path4-1): cada tupla é (rx, ry, dx, dy)
   // de um comando de arco relativo 'a rx,ry 0 0 0 dx,dy'.
-  static final Path _cloudLayer1 = _buildCloudPath(
-    const Offset(-121.41864, 416.22631),
-    const [
-      (60.0, 60.0, 99.999997, 50.0),
-      (100.0, 100.0, 170.000003, 50.0),
-      (100.0, 100.0, 180.0, 20.0),
-      (110.0, 110.0, 200.0, -20.0),
-      (90.0, 90.0, 150.0, -50.0),
-      (60.0, 60.0, 100.0, -50.0),
-    ],
-  );
-  static final Path _cloudLayer2 = _buildCloudPath(
-    const Offset(-71.418643, 416.22631),
-    const [
-      (50.0, 50.0, 80.0000001, 40.0),
-      (90.0, 90.0, 160.0000029, 40.0),
-      (110.0, 110.0, 200.0, 20.0),
-      (100.0, 100.0, 180.0, -30.0),
-      (80.0, 80.0, 140.0, -40.0),
-      (40.0, 40.0, 60.0, -30.0),
-    ],
-  );
-  static final Path _cloudLayer3 = _buildCloudPath(
-    const Offset(-21.418643, 416.22631),
-    const [
-      (50.0, 50.0, 70.0, 30.0),
-      (90.0, 90.0, 160.000003, 30.0),
-      (120.0, 120.0, 220.0, 20.0),
-      (100.0, 100.0, 180.0, -30.0),
-      (60.0, 60.0, 100.0, -50.0),
-    ],
-  );
-  static final Path _cloudLayer4 = _buildCloudPath(
-    const Offset(78.581357, 416.22631),
-    const [
-      (60.0, 60.0, 90.000003, 40.0),
-      (90.553851, 90.553851, 180.0, 20.0),
-      (80.0, 80.0, 140.0, -30.0),
-      (50.0, 50.0, 90.0, -30.0),
-    ],
-  );
+  static final Path _cloudLayer1 =
+      _buildCloudPath(const Offset(-121.41864, 416.22631), const [
+        (60.0, 60.0, 99.999997, 50.0),
+        (100.0, 100.0, 170.000003, 50.0),
+        (100.0, 100.0, 180.0, 20.0),
+        (110.0, 110.0, 200.0, -20.0),
+        (90.0, 90.0, 150.0, -50.0),
+        (60.0, 60.0, 100.0, -50.0),
+      ]);
+  static final Path _cloudLayer2 =
+      _buildCloudPath(const Offset(-71.418643, 416.22631), const [
+        (50.0, 50.0, 80.0000001, 40.0),
+        (90.0, 90.0, 160.0000029, 40.0),
+        (110.0, 110.0, 200.0, 20.0),
+        (100.0, 100.0, 180.0, -30.0),
+        (80.0, 80.0, 140.0, -40.0),
+        (40.0, 40.0, 60.0, -30.0),
+      ]);
+  static final Path _cloudLayer3 =
+      _buildCloudPath(const Offset(-21.418643, 416.22631), const [
+        (50.0, 50.0, 70.0, 30.0),
+        (90.0, 90.0, 160.000003, 30.0),
+        (120.0, 120.0, 220.0, 20.0),
+        (100.0, 100.0, 180.0, -30.0),
+        (60.0, 60.0, 100.0, -50.0),
+      ]);
+  static final Path _cloudLayer4 =
+      _buildCloudPath(const Offset(78.581357, 416.22631), const [
+        (60.0, 60.0, 90.000003, 40.0),
+        (90.553851, 90.553851, 180.0, 20.0),
+        (80.0, 80.0, 140.0, -30.0),
+        (50.0, 50.0, 90.0, -30.0),
+      ]);
 
   /// Paradas de vídeo na corda: hexágono do tamanho do círculo das fases —
   /// VERMELHO com ▶ enquanto pendente, VERDE com ✓ depois de assistida.
-  void _paintCheckpoints(Canvas canvas, _MapGeometry geo, double visibleTop,
-      double visibleBottom) {
+  void _paintCheckpoints(
+    Canvas canvas,
+    _MapGeometry geo,
+    double visibleTop,
+    double visibleBottom,
+  ) {
     final cps = geo.checkpoints;
     for (var k = 1; k <= cps.length; k++) {
       final p = cps[k - 1];
       if (p.dy < visibleTop || p.dy > visibleBottom) continue;
       final cleared = checkpoints.contains(k);
-      final reachable =
-          unlockAll || completedStreak >= k * kCheckpointEvery;
+      final reachable = unlockAll || completedStreak >= k * kCheckpointEvery;
 
       paintHexBadge(
         canvas,
@@ -839,8 +853,7 @@ class LevelMapPainter extends CustomPainter {
         24,
         cleared: cleared,
         clearedColor: chainColors[2], // verde das cadeias
-        pendingColor:
-            chainColors[3].withValues(alpha: reachable ? 1.0 : 0.35),
+        pendingColor: chainColors[3].withValues(alpha: reachable ? 1.0 : 0.35),
       );
     }
   }
@@ -849,8 +862,12 @@ class LevelMapPainter extends CustomPainter {
   /// trecho visível é montado e desenhado — o fio inteiro chega a dezenas
   /// de milhares de px conforme a trilha cresce, e traçar o contorno dele
   /// todo a cada quadro de rolagem era um custo que crescia com o progresso.
-  void _paintRope(Canvas canvas, _MapGeometry geo, double visibleTop,
-      double visibleBottom) {
+  void _paintRope(
+    Canvas canvas,
+    _MapGeometry geo,
+    double visibleTop,
+    double visibleBottom,
+  ) {
     const halfW = _MapGeometry.twistHalfW;
 
     final outline = Paint()
@@ -920,8 +937,7 @@ class LevelMapPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4
           ..strokeJoin = StrokeJoin.round
-          ..color =
-              filled ? const Color(0xFFC79A0A) : const Color(0xFFDBD2C0),
+          ..color = filled ? const Color(0xFFC79A0A) : const Color(0xFFDBD2C0),
       );
     }
   }
@@ -978,36 +994,39 @@ class _FloatingBalloons extends StatelessWidget {
         MapBalloonButton(
           icon: Icons.arrow_back_rounded,
           tooltip: context.l10n.back,
+          label: context.l10n.back,
           onTap: onBack,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 8),
         MapBalloonButton(
           icon: musicOn ? Icons.music_note : Icons.music_off,
-          tooltip: musicOn ? context.l10n.musicOff : context.l10n.musicOn,
+          tooltip: context.l10n.music,
+          label: context.l10n.music,
           onTap: onMusic,
           active: musicOn,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 8),
         MapBalloonButton(
           iconBuilder: (color) =>
               ColorGlyphIcon(enabled: glyphsOn, color: color, size: 24),
-          tooltip: glyphsOn
-              ? context.l10n.colorGlyphsOff
-              : context.l10n.colorGlyphsOn,
+          tooltip: context.l10n.colorSymbols,
+          label: context.l10n.colorSymbols,
           onTap: onGlyphs,
           active: glyphsOn,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 8),
         MapBalloonButton(
           icon: Icons.emoji_events_rounded,
           tooltip: context.l10n.trophies,
+          label: context.l10n.trophies,
           onTap: onTrophies,
           showDot: hasUnseenTrophies,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 8),
         MapBalloonButton(
           icon: Icons.question_mark_rounded,
           tooltip: context.l10n.help,
+          label: context.l10n.help,
           onTap: () => showTutorialHelp(context),
         ),
       ],

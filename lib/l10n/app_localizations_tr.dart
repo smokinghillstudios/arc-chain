@@ -27,24 +27,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tryAgain => 'Tekrar dene';
 
   @override
-  String get backToLevels => 'Bölüm seçimine dön';
-
-  @override
-  String get restartLevel => 'Bölümü yeniden başlat';
-
-  @override
-  String get soundOn => 'Sesi aç';
-
-  @override
-  String get soundOff => 'Sesi kapat';
-
-  @override
-  String get musicOn => 'Müziği aç';
-
-  @override
-  String get musicOff => 'Müziği kapat';
-
-  @override
   String get language => 'Dil';
 
   @override
@@ -68,12 +50,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cancel => 'İptal';
-
-  @override
-  String get colorGlyphsOn => 'Renk sembollerini göster';
-
-  @override
-  String get colorGlyphsOff => 'Renk sembollerini gizle';
 
   @override
   String get help => 'Yardım';
@@ -114,4 +90,50 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get videoUnavailable =>
       'Video şu anda kullanılamıyor. Birazdan tekrar dene.';
+
+  @override
+  String get victory => 'ZAFER';
+
+  @override
+  String get defeat => 'YENİLGİ';
+
+  @override
+  String watchForMoves(int n) {
+    return 'İzle, +$n hamle kazan';
+  }
+
+  @override
+  String get pause => 'DURAKLAT';
+
+  @override
+  String get sound => 'Ses';
+
+  @override
+  String get music => 'Müzik';
+
+  @override
+  String get colorSymbols => 'Renkler';
+
+  @override
+  String get restart => 'Yeniden başlat';
+
+  @override
+  String get mapLabel => 'Harita';
+
+  @override
+  String get play => 'Oyna';
+
+  @override
+  String get trophyRoomTitle => 'KUPALAR';
+
+  @override
+  String get moves => 'HAMLE';
+
+  @override
+  String get objective => 'HEDEF';
+
+  @override
+  String movesLeftA11y(int n) {
+    return '$n hamle kaldı';
+  }
 }

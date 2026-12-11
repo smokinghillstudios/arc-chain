@@ -27,24 +27,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tryAgain => 'Riprova';
 
   @override
-  String get backToLevels => 'Torna alla selezione dei livelli';
-
-  @override
-  String get restartLevel => 'Ricomincia il livello';
-
-  @override
-  String get soundOn => 'Attiva suono';
-
-  @override
-  String get soundOff => 'Disattiva suono';
-
-  @override
-  String get musicOn => 'Attiva musica';
-
-  @override
-  String get musicOff => 'Disattiva musica';
-
-  @override
   String get language => 'Lingua';
 
   @override
@@ -68,12 +50,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get cancel => 'Annulla';
-
-  @override
-  String get colorGlyphsOn => 'Mostra simboli dei colori';
-
-  @override
-  String get colorGlyphsOff => 'Nascondi simboli dei colori';
 
   @override
   String get help => 'Aiuto';
@@ -114,4 +90,50 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get videoUnavailable => 'Video non disponibile ora. Riprova tra poco.';
+
+  @override
+  String get victory => 'VITTORIA';
+
+  @override
+  String get defeat => 'SCONFITTA';
+
+  @override
+  String watchForMoves(int n) {
+    return 'Guarda e ottieni +$n mosse';
+  }
+
+  @override
+  String get pause => 'PAUSA';
+
+  @override
+  String get sound => 'Suono';
+
+  @override
+  String get music => 'Musica';
+
+  @override
+  String get colorSymbols => 'Colori';
+
+  @override
+  String get restart => 'Ricomincia';
+
+  @override
+  String get mapLabel => 'Mappa';
+
+  @override
+  String get play => 'Gioca';
+
+  @override
+  String get trophyRoomTitle => 'TROFEI';
+
+  @override
+  String get moves => 'MOSSE';
+
+  @override
+  String get objective => 'OBIETTIVO';
+
+  @override
+  String movesLeftA11y(int n) {
+    return '$n mosse rimaste';
+  }
 }

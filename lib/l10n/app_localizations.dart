@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// Tooltip na vitória: jogar a mesma fase de novo.
   ///
   /// In pt, this message translates to:
-  /// **'Jogar novamente'**
+  /// **'Jogar de novo'**
   String get playAgain;
 
   /// Tooltip na derrota: recomeçar a fase.
@@ -151,42 +151,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tentar de novo'**
   String get tryAgain;
-
-  /// Tooltip: sair da partida e voltar ao mapa de fases.
-  ///
-  /// In pt, this message translates to:
-  /// **'Voltar para seleção de fases'**
-  String get backToLevels;
-
-  /// Tooltip no menu de configurações: recomeçar a fase.
-  ///
-  /// In pt, this message translates to:
-  /// **'Reiniciar a fase'**
-  String get restartLevel;
-
-  /// Tooltip do botão de som (desligado agora).
-  ///
-  /// In pt, this message translates to:
-  /// **'Ligar som'**
-  String get soundOn;
-
-  /// Tooltip do botão de som (ligado agora).
-  ///
-  /// In pt, this message translates to:
-  /// **'Desligar som'**
-  String get soundOff;
-
-  /// Tooltip do botão de música (desligada agora).
-  ///
-  /// In pt, this message translates to:
-  /// **'Ligar música'**
-  String get musicOn;
-
-  /// Tooltip do botão de música (ligada agora).
-  ///
-  /// In pt, this message translates to:
-  /// **'Desligar música'**
-  String get musicOff;
 
   /// Botão de idioma na splash e título da lista de idiomas.
   ///
@@ -235,18 +199,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cancelar'**
   String get cancel;
-
-  /// Tooltip do botão de símbolos das cores (desligado agora).
-  ///
-  /// In pt, this message translates to:
-  /// **'Mostrar símbolos das cores'**
-  String get colorGlyphsOn;
-
-  /// Tooltip do botão de símbolos das cores (ligado agora).
-  ///
-  /// In pt, this message translates to:
-  /// **'Esconder símbolos das cores'**
-  String get colorGlyphsOff;
 
   /// Tooltip do balão de ajuda (?) no mapa.
   ///
@@ -319,6 +271,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Vídeo indisponível agora. Tente de novo em instantes.'**
   String get videoUnavailable;
+
+  /// No description provided for @victory.
+  ///
+  /// In pt, this message translates to:
+  /// **'VITÓRIA'**
+  String get victory;
+
+  /// No description provided for @defeat.
+  ///
+  /// In pt, this message translates to:
+  /// **'DERROTA'**
+  String get defeat;
+
+  /// No description provided for @watchForMoves.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assista e ganhe +{n} jogadas'**
+  String watchForMoves(int n);
+
+  /// No description provided for @pause.
+  ///
+  /// In pt, this message translates to:
+  /// **'PAUSA'**
+  String get pause;
+
+  /// No description provided for @sound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Som'**
+  String get sound;
+
+  /// No description provided for @music.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música'**
+  String get music;
+
+  /// Balão de acessibilidade (símbolo por cor). Rótulo de 1 palavra embaixo de um botão de 38 px.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cores'**
+  String get colorSymbols;
+
+  /// No description provided for @restart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomeçar'**
+  String get restart;
+
+  /// No description provided for @mapLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mapa'**
+  String get mapLabel;
+
+  /// Rótulo embaixo/dentro do botão de começar (splash, detalhe da fase, seletor do Desafio).
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogar'**
+  String get play;
+
+  /// No description provided for @trophyRoomTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'TROFÉUS'**
+  String get trophyRoomTitle;
+
+  /// Rótulo do contador de jogadas restantes no topo da tela de jogo (caixa alta, curto).
+  ///
+  /// In pt, this message translates to:
+  /// **'JOGADAS'**
+  String get moves;
+
+  /// No description provided for @objective.
+  ///
+  /// In pt, this message translates to:
+  /// **'OBJETIVO'**
+  String get objective;
+
+  /// No description provided for @movesLeftA11y.
+  ///
+  /// In pt, this message translates to:
+  /// **'{n} jogadas restantes'**
+  String movesLeftA11y(int n);
 }
 
 class _AppLocalizationsDelegate

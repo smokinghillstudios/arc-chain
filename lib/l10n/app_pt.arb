@@ -16,37 +16,13 @@
   "@settings": {
     "description": "Tooltip da engrenagem no HUD da partida."
   },
-  "playAgain": "Jogar novamente",
+  "playAgain": "Jogar de novo",
   "@playAgain": {
     "description": "Tooltip na vitória: jogar a mesma fase de novo."
   },
   "tryAgain": "Tentar de novo",
   "@tryAgain": {
     "description": "Tooltip na derrota: recomeçar a fase."
-  },
-  "backToLevels": "Voltar para seleção de fases",
-  "@backToLevels": {
-    "description": "Tooltip: sair da partida e voltar ao mapa de fases."
-  },
-  "restartLevel": "Reiniciar a fase",
-  "@restartLevel": {
-    "description": "Tooltip no menu de configurações: recomeçar a fase."
-  },
-  "soundOn": "Ligar som",
-  "@soundOn": {
-    "description": "Tooltip do botão de som (desligado agora)."
-  },
-  "soundOff": "Desligar som",
-  "@soundOff": {
-    "description": "Tooltip do botão de som (ligado agora)."
-  },
-  "musicOn": "Ligar música",
-  "@musicOn": {
-    "description": "Tooltip do botão de música (desligada agora)."
-  },
-  "musicOff": "Desligar música",
-  "@musicOff": {
-    "description": "Tooltip do botão de música (ligada agora)."
   },
   "language": "Idioma",
   "@language": {
@@ -79,14 +55,6 @@
   "cancel": "Cancelar",
   "@cancel": {
     "description": "Botão de cancelar em diálogos."
-  },
-  "colorGlyphsOn": "Mostrar símbolos das cores",
-  "@colorGlyphsOn": {
-    "description": "Tooltip do botão de símbolos das cores (desligado agora)."
-  },
-  "colorGlyphsOff": "Esconder símbolos das cores",
-  "@colorGlyphsOff": {
-    "description": "Tooltip do botão de símbolos das cores (ligado agora)."
   },
   "help": "Ajuda",
   "@help": {
@@ -135,5 +103,42 @@
   "videoUnavailable": "Vídeo indisponível agora. Tente de novo em instantes.",
   "@videoUnavailable": {
     "description": "Aviso quando não há vídeo premiado carregado (parada de vídeo do mapa)."
+  },
+  "victory": "VITÓRIA",
+  "defeat": "DERROTA",
+  "watchForMoves": "Assista e ganhe +{n} jogadas",
+  "@watchForMoves": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pause": "PAUSA",
+  "sound": "Som",
+  "music": "Música",
+  "colorSymbols": "Cores",
+  "@colorSymbols": {
+    "description": "Balão de acessibilidade (símbolo por cor). Rótulo de 1 palavra embaixo de um botão de 38 px."
+  },
+  "restart": "Recomeçar",
+  "mapLabel": "Mapa",
+  "play": "Jogar",
+  "@play": {
+    "description": "Rótulo embaixo/dentro do botão de começar (splash, detalhe da fase, seletor do Desafio)."
+  },
+  "trophyRoomTitle": "TROFÉUS",
+  "moves": "JOGADAS",
+  "@moves": {
+    "description": "Rótulo do contador de jogadas restantes no topo da tela de jogo (caixa alta, curto)."
+  },
+  "objective": "OBJETIVO",
+  "movesLeftA11y": "{n} jogadas restantes",
+  "@movesLeftA11y": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

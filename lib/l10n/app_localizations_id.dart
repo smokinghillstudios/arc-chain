@@ -27,24 +27,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get tryAgain => 'Coba lagi';
 
   @override
-  String get backToLevels => 'Kembali ke pilihan level';
-
-  @override
-  String get restartLevel => 'Ulangi level';
-
-  @override
-  String get soundOn => 'Nyalakan suara';
-
-  @override
-  String get soundOff => 'Matikan suara';
-
-  @override
-  String get musicOn => 'Nyalakan musik';
-
-  @override
-  String get musicOff => 'Matikan musik';
-
-  @override
   String get language => 'Bahasa';
 
   @override
@@ -68,12 +50,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cancel => 'Batal';
-
-  @override
-  String get colorGlyphsOn => 'Tampilkan simbol warna';
-
-  @override
-  String get colorGlyphsOff => 'Sembunyikan simbol warna';
 
   @override
   String get help => 'Bantuan';
@@ -115,4 +91,50 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get videoUnavailable =>
       'Video belum tersedia. Coba lagi sebentar lagi.';
+
+  @override
+  String get victory => 'MENANG';
+
+  @override
+  String get defeat => 'KALAH';
+
+  @override
+  String watchForMoves(int n) {
+    return 'Tonton dan dapat +$n langkah';
+  }
+
+  @override
+  String get pause => 'JEDA';
+
+  @override
+  String get sound => 'Suara';
+
+  @override
+  String get music => 'Musik';
+
+  @override
+  String get colorSymbols => 'Warna';
+
+  @override
+  String get restart => 'Ulangi';
+
+  @override
+  String get mapLabel => 'Peta';
+
+  @override
+  String get play => 'Main';
+
+  @override
+  String get trophyRoomTitle => 'TROFI';
+
+  @override
+  String get moves => 'LANGKAH';
+
+  @override
+  String get objective => 'TARGET';
+
+  @override
+  String movesLeftA11y(int n) {
+    return 'Sisa $n langkah';
+  }
 }

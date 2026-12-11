@@ -61,8 +61,9 @@ class _TrophyRoomScreenState extends State<TrophyRoomScreen> {
       ..addAll(unlocked);
     await p.saveSeenTrophyIds();
     if (!mounted) return;
-    final rainbowClears =
-        p.best.keys.where((id) => levelForId(id).chains == 5).length;
+    final rainbowClears = p.best.keys
+        .where((id) => levelForId(id).chains == 5)
+        .length;
     setState(() {
       _progress = buildTrophyProgress(
         stars: p.best,
@@ -87,9 +88,14 @@ class _TrophyRoomScreenState extends State<TrophyRoomScreen> {
       backgroundColor: paper,
       body: SafeArea(
         child: Stack(
+          // Ocupa a tela toda: sem isto a Stack encolhe pra largura da
+          // grade e título/grade ficam fora do centro.
+          fit: StackFit.expand,
           children: [
             !_loaded
-                ? const Center(child: CircularProgressIndicator(color: inkMuted))
+                ? const Center(
+                    child: CircularProgressIndicator(color: inkMuted),
+                  )
                 : SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(20, 78, 20, 24),
                     child: _TrophyGroups(
@@ -98,12 +104,29 @@ class _TrophyRoomScreenState extends State<TrophyRoomScreen> {
                       newlySeen: _newlySeen,
                     ),
                   ),
+            // Título centralizado (como no ARCO), na altura do balão.
+            Positioned(
+              left: 80,
+              right: 80,
+              top: 26,
+              child: Text(
+                context.l10n.trophyRoomTitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.5,
+                  color: ink,
+                ),
+              ),
+            ),
             Positioned(
               left: 16,
               top: 14,
               child: MapBalloonButton(
                 icon: Icons.arrow_back_rounded,
                 tooltip: context.l10n.back,
+                label: context.l10n.back,
                 onTap: () => Navigator.of(context).pop(),
               ),
             ),
@@ -180,8 +203,8 @@ class _TrophyTile extends StatelessWidget {
                   color: isNew
                       ? const Color(0xFFE24B4A)
                       : unlocked
-                          ? accentGold
-                          : const Color(0xFFDDDDDD),
+                      ? accentGold
+                      : const Color(0xFFDDDDDD),
                   width: isNew ? 3 : 2,
                 ),
               ),

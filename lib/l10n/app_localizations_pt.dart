@@ -21,28 +21,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings => 'Configurações';
 
   @override
-  String get playAgain => 'Jogar novamente';
+  String get playAgain => 'Jogar de novo';
 
   @override
   String get tryAgain => 'Tentar de novo';
-
-  @override
-  String get backToLevels => 'Voltar para seleção de fases';
-
-  @override
-  String get restartLevel => 'Reiniciar a fase';
-
-  @override
-  String get soundOn => 'Ligar som';
-
-  @override
-  String get soundOff => 'Desligar som';
-
-  @override
-  String get musicOn => 'Ligar música';
-
-  @override
-  String get musicOff => 'Desligar música';
 
   @override
   String get language => 'Idioma';
@@ -68,12 +50,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cancel => 'Cancelar';
-
-  @override
-  String get colorGlyphsOn => 'Mostrar símbolos das cores';
-
-  @override
-  String get colorGlyphsOff => 'Esconder símbolos das cores';
 
   @override
   String get help => 'Ajuda';
@@ -115,4 +91,50 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get videoUnavailable =>
       'Vídeo indisponível agora. Tente de novo em instantes.';
+
+  @override
+  String get victory => 'VITÓRIA';
+
+  @override
+  String get defeat => 'DERROTA';
+
+  @override
+  String watchForMoves(int n) {
+    return 'Assista e ganhe +$n jogadas';
+  }
+
+  @override
+  String get pause => 'PAUSA';
+
+  @override
+  String get sound => 'Som';
+
+  @override
+  String get music => 'Música';
+
+  @override
+  String get colorSymbols => 'Cores';
+
+  @override
+  String get restart => 'Recomeçar';
+
+  @override
+  String get mapLabel => 'Mapa';
+
+  @override
+  String get play => 'Jogar';
+
+  @override
+  String get trophyRoomTitle => 'TROFÉUS';
+
+  @override
+  String get moves => 'JOGADAS';
+
+  @override
+  String get objective => 'OBJETIVO';
+
+  @override
+  String movesLeftA11y(int n) {
+    return '$n jogadas restantes';
+  }
 }
